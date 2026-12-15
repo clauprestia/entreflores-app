@@ -67,6 +67,26 @@ textarea { resize: vertical; min-height: 56px; }
 .ramo-btn.selected { border: 1.5px solid var(--cyan); background: var(--cyan-light); }
 .ramo-btn .rn { font-size: 12px; font-weight: 500; color: var(--text); display: block; margin-bottom: 2px; }
 .ramo-btn .rp { font-size: 10px; color: var(--text-muted); }
+.tarjetas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+.tarjeta { background: #fff; color: #1d1b18; border-radius: 10px; padding: 14px; text-align: center; border: 1px solid var(--border); }
+.tarjeta .qr svg { width: 150px; height: 150px; display: block; margin: 0 auto; }
+.tarjeta .cod { font-family: monospace; font-size: 14px; letter-spacing: 1px; margin-top: 6px; font-weight: 600; }
+.tarjeta .imp { font-size: 13px; margin-top: 2px; }
+.tarjeta .est { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-top: 6px; }
+.est-sin_vender { background: #eceff1; color: #455a64; }
+.est-activa { background: #f8d7e6; color: #8e2a5c; }
+.est-canjeada { background: #e0e0e0; color: #757575; text-decoration: line-through; }
+.tarjeta.canjeada { opacity: .6; }
+@media print {
+  body * { visibility: hidden !important; }
+  #tab-tarjetas, #tab-tarjetas * { visibility: visible !important; }
+  #tab-tarjetas { position: absolute; left: 0; top: 0; width: 100%; padding: 0; }
+  #tab-tarjetas > .card { display: none !important; }
+  .tarjetas-grid { gap: 6mm; }
+  .tarjeta.canjeada, .tarjeta.activa { display: none !important; }
+  .tarjeta { break-inside: avoid; border: 1px dashed #999; }
+  .tarjeta .est { display: none; }
+}
 .ramo-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; margin-bottom: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; text-align: left; cursor: pointer; }
 .ramo-toggle:hover { border-color: var(--cyan); }
 #detalles-toggle { border-color: #c2739e; color: #c2739e; }
@@ -165,6 +185,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
       <button id="btn-ventas" onclick="showTab('ventas',this)">📋 <span>Ventas</span></button>
       <button id="btn-graficos" onclick="showTab('graficos',this)">📊 <span>Gráficos</span></button>
       <button id="btn-compras" onclick="showTab('compras',this)">🛒 <span>Compras</span></button>
+      <button id="btn-tarjetas" onclick="showTab('tarjetas',this)">🎁 <span>Tarjetas</span></button>
     </nav>
     <div class="header-right">
       <span class="user-badge" id="user-badge"></span>
@@ -355,6 +376,15 @@ tr:hover td { background: rgba(255,255,255,0.08); }
     </div>
   </div>
 
+  <!-- TARJETAS GIFT CARD -->
+  <div id="tab-tarjetas" class="section">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><div class="card-title" style="margin:0">Gift Cards</div><div id="tarjetas-resumen" style="font-size:13px;color:var(--text-muted);margin-top:4px">Cargando…</div></div>
+      <button onclick="imprimirTarjetas()" style="background:var(--rosa);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif">🖨️ Imprimir sin vender</button>
+    </div>
+    <div id="tarjetas-grid" class="tarjetas-grid"></div>
+  </div>
+
   <!-- COMPRAS MAYORISTA -->
   <div id="tab-compras" class="section">
     <div class="card">
@@ -428,6 +458,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const SUPABASE_URL = 'https://nepwcqqihgarwxtopfpc.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lcHdjcXFpaGdhcnd4dG9wZnBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNDczNDUsImV4cCI6MjA5NTkyMzM0NX0.pvak9bJ52ORP33B7tQ61WA8rszJGtx-6-BhDKi2fzvc';
@@ -618,7 +649,7 @@ function showApp() {
   document.getElementById('app-screen').style.display = 'block';
   document.getElementById('user-badge').textContent = currentRol === 'duena' ? '👑 Dueños' : '🌸 Empleado';
   if (currentRol !== 'duena') {
-    ['btn-clientes','btn-ventas','btn-graficos','btn-compras'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = 'none'; });
+    ['btn-clientes','btn-ventas','btn-graficos','btn-compras','btn-tarjetas'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = 'none'; });
     document.getElementById('stats-row').style.display = 'none';
   }
   document.getElementById('input-fecha').value = new Date().toISOString().split('T')[0];
@@ -1024,6 +1055,7 @@ function showTab(tab,btn){
   if(tab==='ventas') renderVentas();
   if(tab==='graficos') renderGraficos();
   if(tab==='compras') { renderFlorSelectCompra(); renderCompras(); renderResumenFlores(); }
+  if(tab==='tarjetas') cargarTarjetas();
 }
 
 
@@ -1217,6 +1249,33 @@ function mostrarGift(html) {
   const destino = input || (primarios.length === 1 ? primarios[0] : null);
   if (destino) setTimeout(() => destino.focus(), 30);
 }
+// ---------- PANTALLA DE TARJETAS (solo dueñas) ----------
+const URL_TARJETAS = location.origin + location.pathname;
+function qrSvg(texto) {
+  const q = qrcode(0, 'M'); q.addData(texto); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 0 });
+}
+async function cargarTarjetas() {
+  const grid = document.getElementById('tarjetas-grid');
+  const resumen = document.getElementById('tarjetas-resumen');
+  const { data, error } = await sb.from('gift_cards').select('codigo,importe,estado').neq('codigo', 'DEMO').order('importe').order('codigo');
+  if (error) { resumen.textContent = 'No se pudieron cargar: ' + error.message; return; }
+  const cuenta = e => data.filter(t => t.estado === e).length;
+  resumen.textContent = `Sin vender: ${cuenta('sin_vender')} · Activas: ${cuenta('activa')} · Canjeadas: ${cuenta('canjeada')}`;
+  const nombre = { sin_vender: 'Sin vender', activa: 'Activa', canjeada: 'Canjeada' };
+  grid.innerHTML = data.map(t => `
+    <div class="tarjeta ${t.estado}">
+      <div class="qr">${qrSvg(URL_TARJETAS + '?gc=' + t.codigo)}</div>
+      <div class="cod">${t.codigo}</div>
+      <div class="imp">${t.importe} €</div>
+      <span class="est est-${t.estado}">${nombre[t.estado]}</span>
+    </div>`).join('');
+}
+function imprimirTarjetas() {
+  // Al imprimir, el CSS oculta las activas y canjeadas: solo salen las que quedan sin vender
+  window.print();
+}
+
 function cerrarGift() { document.getElementById('modal-gift').classList.remove('show'); }
 document.addEventListener('keydown', e => {
   const m = document.getElementById('modal-gift');

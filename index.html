@@ -67,6 +67,10 @@ textarea { resize: vertical; min-height: 56px; }
 .ramo-btn.selected { border: 1.5px solid var(--cyan); background: var(--cyan-light); }
 .ramo-btn .rn { font-size: 12px; font-weight: 500; color: var(--text); display: block; margin-bottom: 2px; }
 .ramo-btn .rp { font-size: 10px; color: var(--text-muted); }
+.ramo-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; margin-bottom: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; text-align: left; cursor: pointer; }
+.ramo-toggle:hover { border-color: var(--cyan); }
+.ramo-toggle .chev { transition: transform .2s; color: var(--text-muted); }
+.ramo-toggle.open .chev { transform: rotate(180deg); }
 .ramo-sel-badge { display: inline-block; background: var(--cyan-light); color: var(--cyan-dark); font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
 .btn-primary { background: var(--rosa); color: white; border: none; padding: 11px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; width: 100%; margin-top: 4px; }
 .btn-primary:hover { background: var(--rosa-dark); }
@@ -172,7 +176,11 @@ tr:hover td { background: rgba(255,255,255,0.08); }
   <!-- NUEVA VENTA -->
   <div id="tab-nueva" class="section active">
     <div class="card">
-      <div class="card-title">Registrar venta</div>
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:10px">Registrar venta <button type="button" onclick="abrirGiftManual()" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">🎁 Gift Card</button></div>
+      <div id="gift-banner" style="display:none;background:#3a1f2b;border:1px solid #91265a;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.4">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b id="gift-banner-titulo">🎁 Canje de Gift Card</b><button type="button" onclick="cancelarCanje()" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:13px">Quitar ✕</button></div>
+        <div id="gift-banner-dif" style="margin-top:6px;color:var(--text-muted)"></div>
+      </div>
 
       <div class="field-full">
         <label class="field-label">Tipo de venta</label>
@@ -192,7 +200,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
           <div class="suggest-list" id="suggest-box"></div>
         </div>
       </div>
-      <div class="field-row">
+      <div class="field-full">
         <div><label class="field-label">Teléfono</label>
           <div style="display:flex;gap:8px;margin-bottom:8px">
             <button type="button" onclick="setCodigoPais('+34')" style="width:52px;height:52px;border-radius:8px;border:2px solid #546e7a;background:#1e2d38;color:#e53935;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;font-weight:700;font-size:19px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px;padding:0;flex-shrink:0">E<span style="font-size:8px;color:#8a9bb0;font-weight:400;text-shadow:none">+34</span></button>
@@ -201,20 +209,28 @@ tr:hover td { background: rgba(255,255,255,0.08); }
             <button type="button" onclick="setCodigoPais('+')" style="width:52px;height:52px;border-radius:8px;border:2px solid #546e7a;background:#1e2d38;color:#e8e8e8;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;font-weight:700;font-size:22px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0">+</button>
           </div>
           <input type="tel" id="input-tel" placeholder="6XX XXX XXX"></div>
-        <div>
-          <label class="field-label">Barrio</label>
-          <div class="suggest-wrap">
-            <input type="text" id="input-barrio" placeholder="Pau 5, San Juan..." autocomplete="off" oninput="buscarBarrio(this.value)">
-            <div class="suggest-list" id="barrio-box"></div>
-          </div>
+      </div>
+      <div id="seccion-producto" class="field-full" style="display:none">
+        <label class="field-label">Descripción del producto</label>
+        <input type="text" id="input-producto" placeholder="Ej: Planta cactus, Globo corazón, Cesta regalo...">
+      </div>
+
+      <div class="field-full">
+        <label class="field-label" id="pago-label">Método de pago</label>
+        <div style="display:flex;gap:8px;margin-bottom:4px">
+          <button type="button" id="pago-tpv" onclick="setPago('tpv')" style="flex:1;padding:7px 12px;border-radius:8px;border:2px solid #546e7a;background:#546e7a;color:#eceff1;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif"><span style="font-size:20px">💳</span> TPV</button>
+          <button type="button" id="pago-efectivo" onclick="setPago('efectivo')" style="flex:1;padding:7px 12px;border-radius:8px;border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif"><span style="font-size:20px">💰</span> Cash</button>
         </div>
       </div>
-      <div class="field-row">
-        <div><label class="field-label">Cumpleaños (opcional)</label><input type="date" id="input-cumple"></div>
-        <div style="display:flex;align-items:flex-end;padding-bottom:9px"><span style="font-size:11px;color:var(--text-muted)">Para felicitarle 🎂</span></div>
-      </div>
+      <div class="field-full"><label class="field-label">Precio venta (€)</label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"></div>
+      <button type="button" id="detalles-toggle" class="ramo-toggle" onclick="toggleDetalles()"><span>➕ Más detalles <span style="font-size:11px;color:var(--text-muted)">(ramo, barrio, cumpleaños, ocasión, notas…)</span></span><span class="chev">▾</span></button>
+      <div id="detalles-panel" style="display:none">
       <div id="seccion-ramo" class="field-full">
-        <label class="field-label">Ramo <span id="ramo-sel-badge" class="ramo-sel-badge" style="display:none"></span></label>
+        <label class="field-label">Ramo</label>
+        <button type="button" id="ramo-toggle" class="ramo-toggle" onclick="toggleRamos()">
+          <span>🌸 Ver ramos <span id="ramo-sel-badge" class="ramo-sel-badge" style="display:none"></span></span><span class="chev">▾</span>
+        </button>
+        <div id="ramo-panel" style="display:none">
         <div class="ramo-seccion-tabs">
           <button class="rst active" onclick="filtrarSec(null,this)">Todos</button>
           <button class="rst" onclick="filtrarSec('Canciones',this)">Canciones</button>
@@ -225,22 +241,21 @@ tr:hover td { background: rgba(255,255,255,0.08); }
           <button class="rst" onclick="filtrarSec('Literatura',this)">Literatura</button>
         </div>
         <div class="ramo-grid" id="ramo-grid"></div>
-      </div>
-      <div id="seccion-producto" class="field-full" style="display:none">
-        <label class="field-label">Descripción del producto</label>
-        <input type="text" id="input-producto" placeholder="Ej: Planta cactus, Globo corazón, Cesta regalo...">
-      </div>
-
-      <div class="field-full">
-        <label class="field-label">Método de pago</label>
-        <div style="display:flex;gap:8px;margin-bottom:4px">
-          <button type="button" id="pago-tpv" onclick="setPago('tpv')" style="flex:1;padding:7px 12px;border-radius:8px;border:2px solid #546e7a;background:#546e7a;color:#eceff1;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif"><span style="font-size:20px">💳</span> TPV</button>
-          <button type="button" id="pago-efectivo" onclick="setPago('efectivo')" style="flex:1;padding:7px 12px;border-radius:8px;border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif"><span style="font-size:20px">💰</span> Cash</button>
         </div>
       </div>
       <div class="field-row">
-        <div><label class="field-label">Precio venta (€)</label><input type="number" id="input-precio" placeholder="0" min="0"></div>
+        <div>
+          <label class="field-label">Barrio</label>
+          <div class="suggest-wrap">
+            <input type="text" id="input-barrio" placeholder="Pau 5, San Juan..." autocomplete="off" oninput="buscarBarrio(this.value)">
+            <div class="suggest-list" id="barrio-box"></div>
+          </div>
+        </div>
         <div><label class="field-label">Cantidad</label><input type="number" id="input-cantidad" placeholder="1" min="1" value="1"></div>
+      </div>
+      <div class="field-row">
+        <div><label class="field-label">Cumpleaños (opcional)</label><input type="date" id="input-cumple"></div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:9px"><span style="font-size:11px;color:var(--text-muted)">Para felicitarle 🎂</span></div>
       </div>
       <div class="field-row">
         <div>
@@ -257,6 +272,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
       <div class="field-full">
         <label class="field-label">Notas</label>
         <textarea id="input-notas" placeholder="Ama las peonías, pide por WhatsApp..."></textarea>
+      </div>
       </div>
       <button class="btn-primary" onclick="guardarVenta()">Guardar venta</button>
     </div>
@@ -286,6 +302,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
 
   <!-- VENTAS -->
   <div id="tab-ventas" class="section">
+    <div class="card" id="gift-resumen" style="padding:14px 16px;font-size:14px;line-height:1.6">🎁 Gift Cards: cargando…</div>
     <div class="filtros">
       <input type="text" id="filtro-ramo" placeholder="Buscar..." oninput="renderVentas()">
       <select id="filtro-ocasion-v" onchange="renderVentas()">
@@ -400,6 +417,11 @@ tr:hover td { background: rgba(255,255,255,0.08); }
       <button class="btn-primary" style="margin-top:0" onclick="cambiarPass()">Guardar</button>
     </div>
   </div>
+</div>
+
+<!-- MODAL GIFT CARD -->
+<div class="modal-overlay" id="modal-gift">
+  <div class="modal" id="gift-body"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -605,6 +627,8 @@ function showApp() {
   try { document.getElementById('comp-fecha').value = new Date().toISOString().split('T')[0]; } catch(e) {}
   cargarVentas();
   cargarCompras();
+  if (currentRol === 'duena') cargarGiftResumen();
+  if (GIFT_URL && !giftUrlAbierta) { giftUrlAbierta = true; consultarGift(GIFT_URL); }
 }
 
 async function cargarVentas() {
@@ -640,8 +664,8 @@ function checkCumpleanos() {
     const [, mes, dia] = c.cumple.split('-').map(Number);
     const cumpleEsteAnio = new Date(hoy.getFullYear(), mes-1, dia);
     const diffDias = Math.ceil((cumpleEsteAnio - hoy) / (1000*60*60*24));
-    if (diffDias === 0) alertas.push(`🎂 <strong>Hoy cumple años ${nombre}</strong> — ¡mandále la felicitación!`);
-    else if (diffDias === 2) alertas.push(`🎂 En 2 días cumple años <strong>${nombre}</strong> — ¿le preparás algo especial?`);
+    if (diffDias === 0) alertas.push(`🎂 <strong>Hoy cumple años ${nombre}</strong> — ¡mandále la felicitación!<button onclick="felicitar('${nombre.replace(/'/g,"\\'")}')" style="margin-left:6px;background:#25D366;color:white;border:none;padding:2px 8px;border-radius:6px;font-size:11px;cursor:pointer">💬 Felicitar</button>`);
+    else if (diffDias === 2) alertas.push(`🎂 En 2 días cumple años <strong>${nombre}</strong> — ¿le preparás algo especial?<button onclick="felicitar('${nombre.replace(/'/g,"\\'")}')" style="margin-left:6px;background:#25D366;color:white;border:none;padding:2px 8px;border-radius:6px;font-size:11px;cursor:pointer">💬 Felicitar</button>`);
   });
   const banner = document.getElementById('alertas-cumple');
   if (alertas.length) { banner.innerHTML = alertas.join(' &nbsp;|&nbsp; '); banner.style.display = 'block'; }
@@ -664,6 +688,21 @@ function selectRamo(nombre) {
   const b = document.getElementById('ramo-sel-badge');
   b.textContent = nombre; b.style.display = 'inline-block';
   renderRamos(seccionActiva);
+  toggleRamos(false);
+}
+
+function toggleRamos(abrir) {
+  const panel = document.getElementById('ramo-panel');
+  if (abrir === undefined) abrir = panel.style.display === 'none';
+  panel.style.display = abrir ? 'block' : 'none';
+  document.getElementById('ramo-toggle').classList.toggle('open', abrir);
+}
+
+function toggleDetalles(abrir) {
+  const panel = document.getElementById('detalles-panel');
+  if (abrir === undefined) abrir = panel.style.display === 'none';
+  panel.style.display = abrir ? 'block' : 'none';
+  document.getElementById('detalles-toggle').classList.toggle('open', abrir);
 }
 
 function filtrarSec(sec, btn) {
@@ -730,23 +769,37 @@ async function guardarVenta() {
   const producto = document.getElementById('input-producto').value.trim();
   if (!nombre) { showToast('Falta el nombre del cliente'); return; }
   if ((tipoVenta === 'planta' || tipoVenta === 'regaleria') && !producto) { showToast('Describí el producto'); return; }
-  const { error } = await sb.from('ventas').insert([{
+  const venta = {
     nombre, telefono, barrio, cumple: cumple||null, tipo: tipoVenta,
     ramo: selectedRamo || null, producto: producto || null,
     precio: precio ? parseFloat(precio) : null,
     pago_metodo: pagoMetodo,
     cantidad: parseInt(cantidad)||1,
     ocasion, fecha: fecha||new Date().toISOString().split('T')[0], notas
-  }]);
+  };
+  const canje = giftCanje;
+  let error;
+  if (canje) {
+    if (venta.precio == null) venta.precio = canje.importe;
+    const dif = Math.max(0, venta.precio - canje.importe);
+    venta.pago_metodo = dif > 0 ? 'giftcard+' + pagoMetodo : 'giftcard';
+    venta.notas = [notas, `Gift Card ${canje.importe} € (${canje.codigo})` + (dif > 0 ? ` + ${dif} € ${pagoMetodo === 'tpv' ? 'TPV' : 'Cash'}` : '')].filter(Boolean).join(' · ');
+    ({ error } = await sb.rpc('gift_canjear', { p_codigo: canje.codigo, p_venta: venta }));
+  } else {
+    ({ error } = await sb.from('ventas').insert([venta]));
+  }
   if (error) { showToast('Error: ' + error.message); return; }
+  if (canje) { cancelarCanje(); limpiarGiftURL(); if (currentRol === 'duena') cargarGiftResumen(); }
   ['input-cliente','input-tel','input-barrio','input-precio','input-notas','input-cumple','input-producto'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
   document.getElementById('input-ocasion').value = '';
   document.getElementById('input-cantidad').value = '1';
   selectedRamo = null;
   document.getElementById('ramo-sel-badge').style.display = 'none';
   renderRamos(seccionActiva);
+  toggleDetalles(false);
+  document.getElementById('input-fecha').value = new Date().toISOString().split('T')[0];
   await cargarVentas();
-  showToast('✓ Venta guardada');
+  if (telefono) pedirResena(nombre, telefono, true); else showToast(canje ? '✓ Gift Card canjeada' : '✓ Venta guardada');
 }
 
 function renderClientes() {
@@ -767,7 +820,7 @@ function renderClientes() {
       <td><span class="badge badge-rosa">${c.compras} compra${c.compras>1?'s':''}</span></td>
       <td style="font-size:11px;color:var(--text-muted)">${c.ultimoRamo||'—'}</td>
       <td style="font-size:11px">${c.cumple?'🎂 '+formatFecha(c.cumple):'—'}</td>
-      <td><button onclick="pedirResena('${n.replace(/'/g,"\\'")}','${(c.tel||'').replace(/'/g,"\\'")}') " style="background:var(--rosa);color:white;border:none;padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer">⭐ Reseña</button></td>
+      <td style="white-space:nowrap">${c.tel?`<a href="${waLink(c.tel,'')}" target="_blank" title="Escribir por WhatsApp" style="background:#25D366;color:white;padding:4px 8px;border-radius:6px;font-size:10px;text-decoration:none;margin-right:4px">💬</a>`:''}<button onclick="pedirResena('${n.replace(/'/g,"\\'")}','${(c.tel||'').replace(/'/g,"\\'")}') " style="background:var(--rosa);color:white;border:none;padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer">⭐ Reseña</button></td>
     </tr>`).join('');
 }
 
@@ -788,7 +841,8 @@ function renderVentas() {
       try { flores = JSON.parse(v.flores).map(f => `${f.cantidad}× ${f.nombre}`).join(', '); } catch(e){}
     }
     const tipoEmoji = {ramo:'🌸',box:'📦',planta:'🪴',regaleria:'💝',eventos:'✨'}[v.tipo||'ramo']||'🌸';
-    const pagoEmoji = v.pago_metodo === 'efectivo' ? '🟠' : '💳';
+    const pm = v.pago_metodo || 'tpv';
+    const pagoEmoji = (pm.startsWith('giftcard') ? '🎁' : '') + (pm.endsWith('efectivo') ? '🟠' : (pm === 'giftcard' ? '' : '💳'));
     const nombreProducto = v.ramo || v.producto || '—';
     return `<tr>
       <td style="white-space:nowrap">${formatFecha(v.fecha)}</td>
@@ -869,27 +923,53 @@ function renderGraficos() {
   }).join('');
 }
 
-function pedirResena(nombre, tel) {
+// Poner en false para no ofrecer descuento a cambio de la reseña (Google no permite incentivos)
+const OFRECER_DESCUENTO = true;
+
+function telWa(tel) {
+  let t = (tel||'').replace(/[^\d+]/g,'');
+  if (t.startsWith('+')) return t.slice(1);
+  if (/^[6789]\d{8}$/.test(t)) return '34' + t;
+  return t;
+}
+function esRuso(tel) { const t = (tel||'').replace(/\s/g,''); return t.startsWith('+7') || t.startsWith('+380'); }
+function waLink(tel, texto) {
+  const n = telWa(tel);
+  return (n ? 'https://wa.me/' + n : 'https://wa.me/') + '?text=' + encodeURIComponent(texto);
+}
+function textoResena(nombre, tel) {
+  if (esRuso(tel)) return 'Здравствуйте, ' + nombre + ' 🌸 Спасибо, что выбрали Entreflores! Если вам понравилось, помогите нам отзывом в Google — это займёт минуту.' + (OFRECER_DESCUENTO ? ' В благодарность — скидка 10% на следующую покупку 💐' : ' 💐');
+  return 'Hola ' + nombre + ' 🌸 Gracias por elegirnos. Si quedaste satisfecho/a, nos ayudarías mucho con una reseña de un minuto en Google.' + (OFRECER_DESCUENTO ? ' Como agradecimiento por tu tiempo, te damos un 10% en tu próxima compra 💐' : ' 💐');
+}
+function textoCumple(nombre, tel) {
+  if (esRuso(tel)) return 'С днём рождения, ' + nombre + '! 🎂🌸 Желаем чудесного дня! С любовью, команда Entreflores 💐';
+  return '¡Feliz cumpleaños, ' + nombre + '! 🎂🌸 Te deseamos un día precioso. Un abrazo de todo el equipo de Entreflores 💐';
+}
+
+function pedirResena(nombre, tel, trasVenta) {
   const link = REVIEW_LINK;
-  const texto = 'Hola ' + nombre + ' \uD83C\uDF38 Gracias por elegirnos. Si quedaste satisfecho/a, nos ayudar\u00EDas mucho con una rese\u00F1a de un minuto en Google. Como agradecimiento por tu tiempo, te damos un 10% en tu pr\u00F3xima compra \uD83D\uDC90\n\n' + link;
-  const msg = encodeURIComponent(texto);
-  const telLimpio = (tel||'').replace(/\s/g,'').replace('+','');
-  const waUrl = telLimpio ? 'https://wa.me/' + telLimpio + '?text=' + msg : 'https://wa.me/?text=' + msg;
-  const tgTexto = 'Hola ' + nombre + ' \uD83C\uDF38 Gracias por elegirnos. \u00BFNos dej\u00E1s una rese\u00F1a de un minuto en Google? Como agradecimiento, un 10% en tu pr\u00F3xima compra \uD83D\uDC90';
-  const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(tgTexto);
+  const texto = textoResena(nombre, tel);
+  const waUrl = waLink(tel, texto + '\n\n' + link);
+  const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(texto);
   const overlay = document.createElement('div');
-  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px';
-  overlay.innerHTML=`<div style="background:var(--white);border-radius:16px;padding:26px;max-width:320px;width:100%;text-align:center">
-    <div style="font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--rosa-dark);margin-bottom:8px">Pedir reseña</div>
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:18px">¿Por dónde le mandás a ${nombre}?</div>
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px';
+  overlay.innerHTML=`<div style="background:#162230;border:1px solid var(--border);border-radius:16px;padding:26px;max-width:320px;width:100%;text-align:center">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--rosa-dark);margin-bottom:8px">${trasVenta ? '✓ Venta guardada' : 'Pedir reseña'}</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:18px">${trasVenta ? '¿Le pedimos una reseña a ' + nombre + '?' : '¿Por dónde le mandás a ' + nombre + '?'}${esRuso(tel) ? '<br><span style="font-size:11px">(mensaje en ruso)</span>' : ''}</div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <a href="${waUrl}" target="_blank" style="background:#25D366;color:white;padding:11px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:500">💬 WhatsApp</a>
       <a href="${tgUrl}" target="_blank" style="background:#0088cc;color:white;padding:11px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:500">✈️ Telegram</a>
-      <button onclick="this.closest('[style*=fixed]').remove()" style="background:transparent;border:1px solid var(--border);padding:9px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">Cancelar</button>
+      <button class="btn-cancel" onclick="this.closest('[style*=fixed]').remove()">${trasVenta ? 'Ahora no' : 'Cancelar'}</button>
     </div>
   </div>`;
   document.body.appendChild(overlay);
+  overlay.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setTimeout(() => overlay.remove(), 300)));
   overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
+}
+
+function felicitar(nombre) {
+  const c = clientesCache[nombre] || {};
+  window.open(waLink(c.tel, textoCumple(nombre, c.tel)), '_blank');
 }
 
 function copiarCaption(nombre, paleta) {
@@ -1102,6 +1182,8 @@ function norm(s) {
 }
 
 function setPago(metodo) {
+  pagoMetodo = metodo;
+  actualizarDiferencia();
   const tpvBtn = document.getElementById('pago-tpv');
   const efBtn = document.getElementById('pago-efectivo');
   const base = 'flex:1;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:DM Sans,sans-serif';
@@ -1116,6 +1198,109 @@ function setPago(metodo) {
     tpvBtn.innerHTML = '<span style="font-size:20px">💳</span> TPV';
     tpvBtn.style.cssText = base + ';border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0';
   }
+}
+
+// ---------- GIFT CARDS ----------
+const GIFT_URL = new URLSearchParams(location.search).get('gc');
+let giftUrlAbierta = false;
+let giftCanje = null;
+
+function mostrarGift(html) { document.getElementById('gift-body').innerHTML = html; document.getElementById('modal-gift').classList.add('show'); }
+function cerrarGift() { document.getElementById('modal-gift').classList.remove('show'); }
+document.getElementById('modal-gift').addEventListener('click', e => { if (e.target.id === 'modal-gift') cerrarGift(); });
+function limpiarGiftURL() { if (location.search) history.replaceState(null, '', location.pathname); }
+function fechaCorta(ts) { return ts ? new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+
+function abrirGiftManual() {
+  mostrarGift(`<div class="modal-title">🎁 Gift Card</div>
+    <div class="field-full"><label class="field-label">Código de la tarjeta</label><input type="text" id="gift-codigo" placeholder="Ej: EF30-ABC123" autocomplete="off" style="text-transform:uppercase"></div>
+    <div class="modal-btns"><button class="btn-cancel" onclick="cerrarGift()">Cancelar</button><button class="btn-primary" style="margin-top:0" onclick="consultarGift(document.getElementById('gift-codigo').value)">Buscar</button></div>`);
+  setTimeout(() => document.getElementById('gift-codigo')?.focus(), 50);
+}
+
+function giftAviso(titulo, texto, extra = '') {
+  mostrarGift(`<div class="modal-title">${titulo}</div><p style="margin-bottom:16px;line-height:1.5">${texto}</p>${extra}<button class="btn-cancel" style="width:100%;margin-top:8px" onclick="cerrarGift();limpiarGiftURL()">Cerrar</button>`);
+}
+
+async function consultarGift(codigo) {
+  codigo = (codigo || '').trim().toUpperCase();
+  if (!codigo) return;
+  mostrarGift('<div class="modal-title">🎁 Gift Card</div><p style="color:var(--text-muted)">Buscando…</p>');
+  const { data, error } = await sb.rpc('gift_consultar', { p_codigo: codigo });
+  if (error) return giftAviso('⚠️ No se pudo consultar', error.message);
+  const g = data && data[0];
+  if (!g) return giftAviso('❌ Tarjeta no válida', 'Este código no existe. Puede ser una copia: no la aceptes.');
+  const titulo = `🎁 Gift Card ${g.importe} €`;
+  const cod = `<div style="font-size:12px;color:var(--text-muted);margin:-10px 0 14px">Código ${g.codigo}</div>`;
+  if (g.estado === 'sin_vender') {
+    mostrarGift(`<div class="modal-title">${titulo}</div>${cod}
+      <p style="margin-bottom:14px;line-height:1.5"><b>Sin vender.</b> Cobrá ${g.importe} € y tocá cómo pagó:</p>
+      <div class="modal-btns"><button class="btn-primary" style="margin-top:0" onclick="activarGift('${g.codigo}','tpv')">💳 TPV</button><button class="btn-primary" style="margin-top:0" onclick="activarGift('${g.codigo}','efectivo')">💰 Cash</button></div>
+      <button class="btn-cancel" style="width:100%;margin-top:8px" onclick="cerrarGift();limpiarGiftURL()">Cancelar</button>`);
+  } else if (g.estado === 'activa') {
+    mostrarGift(`<div class="modal-title">${titulo}</div>${cod}
+      <p style="margin-bottom:14px;line-height:1.5"><b>Activa</b> desde el ${fechaCorta(g.activada_at)}. Se usa una sola vez, por el total. No se devuelve el cambio.</p>
+      <button class="btn-primary" style="width:100%;margin-top:0" onclick="empezarCanje('${g.codigo}',${g.importe})">Canjear</button>
+      <button class="btn-cancel" style="width:100%;margin-top:8px" onclick="cerrarGift();limpiarGiftURL()">Cancelar</button>`);
+  } else {
+    const extra = (g.codigo === 'DEMO' && currentRol === 'duena') ? `<button class="btn-primary" style="width:100%;margin-top:0" onclick="reiniciarDemo()">↺ Reiniciar demo</button>` : '';
+    giftAviso(`⛔ ${titulo} ya usada`, `Se canjeó el ${fechaCorta(g.canjeada_at)}. No se puede volver a usar.`, extra);
+  }
+}
+
+async function activarGift(codigo, pago) {
+  const { error } = await sb.rpc('gift_activar', { p_codigo: codigo, p_pago: pago });
+  if (error) return giftAviso('⚠️ No se activó', error.message);
+  giftAviso('✓ Gift Card activada', 'Ya se puede regalar. El cliente completa a mano «Para» y «De».');
+  showToast('✓ Gift Card activada');
+  if (currentRol === 'duena') cargarGiftResumen();
+}
+
+function empezarCanje(codigo, importe) {
+  giftCanje = { codigo, importe };
+  cerrarGift();
+  const btn = document.querySelector(".nav button[onclick*=\"'nueva'\"]");
+  if (btn) showTab('nueva', btn);
+  document.getElementById('input-precio').value = importe;
+  document.getElementById('gift-banner-titulo').textContent = `🎁 Canje de Gift Card ${importe} € · ${codigo}`;
+  document.getElementById('gift-banner').style.display = 'block';
+  document.getElementById('pago-label').textContent = 'Si gasta más: la diferencia se paga con';
+  actualizarDiferencia();
+  showToast('Cargá la venta y tocá Guardar venta');
+}
+
+function cancelarCanje() {
+  giftCanje = null;
+  document.getElementById('gift-banner').style.display = 'none';
+  document.getElementById('pago-label').textContent = 'Método de pago';
+}
+
+function actualizarDiferencia() {
+  if (!giftCanje) return;
+  const precio = parseFloat(document.getElementById('input-precio').value) || 0;
+  const dif = precio - giftCanje.importe;
+  document.getElementById('gift-banner-dif').innerHTML = dif > 0
+    ? `Diferencia a cobrar: <b style="color:var(--text)">${dif} € por ${pagoMetodo === 'tpv' ? 'TPV' : 'Cash'}</b>`
+    : (dif < 0 ? `Gasta menos que la tarjeta: no se devuelve el cambio.` : 'Cubre justo el importe de la tarjeta.');
+}
+
+async function reiniciarDemo() {
+  const { error } = await sb.rpc('gift_demo_reiniciar');
+  if (error) return giftAviso('⚠️ No se pudo reiniciar', error.message);
+  showToast('↺ Demo reiniciada');
+  await cargarVentas();
+  cargarGiftResumen();
+  consultarGift('DEMO');
+}
+
+async function cargarGiftResumen() {
+  const el = document.getElementById('gift-resumen');
+  if (!el) return;
+  const { data, error } = await sb.from('gift_cards').select('estado,importe').neq('codigo', 'DEMO');
+  if (error) { el.textContent = '🎁 Gift Cards: no se pudo cargar'; return; }
+  const n = e => data.filter(g => g.estado === e);
+  const pendiente = n('activa').reduce((s, g) => s + g.importe, 0);
+  el.innerHTML = `🎁 <b>Gift Cards</b> · Sin vender: ${n('sin_vender').length} · Activas: ${n('activa').length} <span style="color:var(--text-muted)">(${pendiente} € por canjear)</span> · Canjeadas: ${n('canjeada').length}`;
 }
 
 function showToast(msg){

@@ -97,6 +97,8 @@ textarea { resize: vertical; min-height: 56px; }
 .btn-primary { background: var(--rosa); color: white; border: none; padding: 11px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; width: 100%; margin-top: 4px; }
 .btn-primary:hover { background: var(--rosa-dark); }
 #tab-nueva .btn-primary, #gift-body .btn-primary { background: var(--rosa); }
+#input-precio::-webkit-inner-spin-button, #input-precio::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+#input-precio { -moz-appearance: textfield; }
 .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
 .stat { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
 .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--rosa); }
@@ -242,11 +244,11 @@ tr:hover td { background: rgba(255,255,255,0.08); }
       <div class="field-full">
         <label class="field-label" id="pago-label">Método de pago</label>
         <div style="display:flex;gap:8px;margin-bottom:4px">
-          <button type="button" id="pago-tpv" onclick="setPago('tpv')" style="flex:1;padding:7px 12px;border-radius:8px;border:2px solid #00bcd4;background:#0a2a2e;color:#e0f7fa;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif"><span style="font-size:20px">💳</span> TPV</button>
-          <button type="button" id="pago-efectivo" onclick="setPago('efectivo')" style="flex:1;padding:7px 12px;border-radius:8px;border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif"><span style="font-size:20px">💰</span> Cash</button>
+          <button type="button" id="pago-tpv" onclick="setPago('tpv')" style="flex:1;padding:7px 12px;border-radius:8px;border:2px solid #00bcd4;background:#0a2a2e;color:#e0f7fa;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px"><span style="font-size:28px;line-height:1">💳</span> TPV</button>
+          <button type="button" id="pago-efectivo" onclick="setPago('efectivo')" style="flex:1;padding:7px 12px;border-radius:8px;border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px"><span style="font-size:28px;line-height:1">💰</span> Cash</button>
         </div>
       </div>
-      <div class="field-full"><label class="field-label" style="color:var(--rosa-dark);font-weight:600">Precio venta (€)</label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"></div>
+      <div class="field-full"><label class="field-label" style="color:var(--rosa-dark);font-weight:600">Precio venta (€)</label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"><div id="precio-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
       <button type="button" id="detalles-toggle" class="ramo-toggle" onclick="toggleDetalles()"><span>➕ Más detalles <span style="font-size:11px;color:var(--text-muted)">(ramo, barrio, cumpleaños, ocasión, notas…)</span></span><span class="chev">▾</span></button>
       <div id="detalles-panel" style="display:none">
       <div id="seccion-ramo" class="field-full">
@@ -666,6 +668,7 @@ function showApp() {
   try { document.getElementById('comp-fecha').value = new Date().toISOString().split('T')[0]; } catch(e) {}
   cargarVentas();
   cargarCompras();
+  cargarPresetsPrecio();
   if (currentRol === 'duena') cargarGiftResumen();
   if (GIFT_URL && !giftUrlAbierta) { giftUrlAbierta = true; consultarGift(GIFT_URL); }
 }
@@ -1416,6 +1419,20 @@ function actualizarDiferencia() {
   document.getElementById('gift-banner-dif').innerHTML = dif > 0
     ? `Diferencia a cobrar: <b style="color:var(--text)">${dif} € por ${pagoMetodo === 'tpv' ? 'TPV' : 'Cash'}</b>`
     : (dif < 0 ? `Gasta menos que la tarjeta: no se devuelve el cambio.` : 'Cubre justo el importe de la tarjeta.');
+}
+
+async function cargarPresetsPrecio() {
+  const { data, error } = await sb.from('productos').select('precio').eq('disponible', true);
+  if (error || !data) return;
+  const precios = [...new Set(data.map(p => Number(p.precio)).filter(n => n > 0))].sort((a, b) => a - b);
+  document.getElementById('precio-presets').innerHTML = precios.map(p =>
+    `<button type="button" onclick="setPrecio(${p})" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">${p} €</button>`
+  ).join('');
+}
+
+function setPrecio(p) {
+  document.getElementById('input-precio').value = p;
+  actualizarDiferencia();
 }
 
 async function reiniciarDemo() {

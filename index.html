@@ -19,7 +19,7 @@
   --steel-light: #2a3540;
   --steel-mid: #78909c;
   --text: #e8e8e8;
-  --text-muted: #8a9bb0;
+  --text-muted: #c3ccd8;
   --border: #2a3545;
   --bg: #0d0d0d;
   --white: rgba(22,34,48,0.75);
@@ -89,8 +89,8 @@ textarea { resize: vertical; min-height: 56px; }
 }
 .ramo-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; margin-bottom: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; text-align: left; cursor: pointer; }
 .ramo-toggle:hover { border-color: var(--cyan); }
-#detalles-toggle { border-color: var(--cyan); background: var(--cyan-light); color: var(--rosa-dark); }
-#detalles-toggle .chev { color: var(--rosa-dark); }
+#detalles-toggle { border-color: var(--cyan); background: var(--cyan-light); color: #ffffff; }
+#detalles-toggle .chev { color: #ffffff; }
 .ramo-toggle .chev { transition: transform .2s; color: var(--text-muted); }
 .ramo-toggle.open .chev { transform: rotate(180deg); }
 .ramo-sel-badge { display: inline-block; background: var(--cyan-light); color: var(--cyan-dark); font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
@@ -98,16 +98,19 @@ textarea { resize: vertical; min-height: 56px; }
 .btn-primary:hover { background: var(--rosa-dark); }
 #tab-nueva .btn-primary, #gift-body .btn-primary { background: var(--rosa); }
 #input-precio::-webkit-inner-spin-button, #input-precio::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-#input-precio { -moz-appearance: textfield; }
+#input-precio { -moz-appearance: textfield; font-size: 24px; font-weight: 600; }
+#tab-nueva label.field-label { color: #ffffff; }
+#tab-nueva > .card > .card-title { color: #ffffff; }
+#tab-nueva .btn-primary { padding: 16px 24px; font-size: 17px; font-weight: 600; }
 .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
 .stat { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
 .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--rosa); }
-.stat-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
+.stat-lbl { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
 .filtros { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 .filtros input, .filtros select { flex: 1; min-width: 120px; }
 .tabla-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-th { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #ffffff; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
 tr:last-child td { border-bottom: none; }
 tr:hover td { background: rgba(255,255,255,0.08); }
@@ -248,8 +251,8 @@ tr:hover td { background: rgba(255,255,255,0.08); }
           <button type="button" id="pago-efectivo" onclick="setPago('efectivo')" style="flex:1;padding:7px 12px;border-radius:8px;border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px"><span style="font-size:28px;line-height:1">💰</span> Cash</button>
         </div>
       </div>
-      <div class="field-full"><label class="field-label" style="color:var(--rosa-dark);font-weight:600">Precio venta (€)</label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"><div id="precio-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
-      <button type="button" id="detalles-toggle" class="ramo-toggle" onclick="toggleDetalles()"><span>➕ Más info <span style="font-size:11px;color:var(--text-muted)">(ramo, barrio, cumpleaños, ocasión, notas…)</span></span><span class="chev">▾</span></button>
+      <div class="field-full"><label class="field-label" style="color:#ffffff;font-weight:600;font-size:16px">Precio venta (€)</label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"><div id="precio-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
+      <button type="button" id="detalles-toggle" class="ramo-toggle" onclick="toggleDetalles()"><span>➕ Más info <span style="font-size:12px;color:var(--text-muted)">(ramo, barrio, cumpleaños, ocasión, notas…)</span></span><span class="chev">▾</span></button>
       <div id="detalles-panel" style="display:none">
       <div id="seccion-ramo" class="field-full">
         <label class="field-label">Ramo</label>
@@ -281,7 +284,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
       </div>
       <div class="field-row">
         <div><label class="field-label">Cumpleaños (opcional)</label><input type="date" id="input-cumple"></div>
-        <div style="display:flex;align-items:flex-end;padding-bottom:9px"><span style="font-size:11px;color:var(--text-muted)">Para felicitarle 🎂</span></div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:9px"><span style="font-size:12px;color:var(--text-muted)">Para felicitarle 🎂</span></div>
       </div>
       <div class="field-row">
         <div>
@@ -359,10 +362,10 @@ tr:hover td { background: rgba(255,255,255,0.08); }
       </div>
       <div id="grafico-barras" style="display:flex;align-items:flex-end;gap:3px;height:160px;position:relative;padding-bottom:26px"></div>
       <div style="margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">
-        <div><div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--rosa)" id="stat-mes-mejor">—</div><div style="font-size:10px;color:var(--text-muted)">Mejor mes</div></div>
-        <div><div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--rosa)" id="stat-anio-ventas">0</div><div style="font-size:10px;color:var(--text-muted)">Ventas</div></div>
-        <div><div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--rosa)" id="stat-anio-total">0€</div><div style="font-size:10px;color:var(--text-muted)">Facturado</div></div>
-        <div><div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:#2e7d32" id="stat-margen">0€</div><div style="font-size:10px;color:var(--text-muted)">Margen</div></div>
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#ffffff" id="stat-mes-mejor">—</div><div style="font-size:12px;color:var(--text-muted)">Mejor mes</div></div>
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#ffffff" id="stat-anio-ventas">0</div><div style="font-size:12px;color:var(--text-muted)">Ventas</div></div>
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#ffffff" id="stat-anio-total">0€</div><div style="font-size:12px;color:var(--text-muted)">Facturado</div></div>
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#66bb6a" id="stat-margen">0€</div><div style="font-size:12px;color:var(--text-muted)">Margen</div></div>
       </div>
     </div>
     <div class="card">
@@ -860,7 +863,7 @@ function renderClientes() {
       <td style="font-weight:500">${n}${c.compras>=3?' <span style="font-size:10px;background:#fff3cd;color:#856404;padding:1px 6px;border-radius:10px">⭐ Frecuente</span>':''}</td>
       <td>${c.tel||'—'}</td><td>${c.barrio||'—'}</td>
       <td><span class="badge badge-rosa">${c.compras} compra${c.compras>1?'s':''}</span></td>
-      <td style="font-size:11px;color:var(--text-muted)">${c.ultimoRamo||'—'}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${c.ultimoRamo||'—'}</td>
       <td style="font-size:11px">${c.cumple?'🎂 '+formatFecha(c.cumple):'—'}</td>
       <td style="white-space:nowrap">${c.tel?`<a href="${waLink(c.tel,'')}" target="_blank" title="Escribir por WhatsApp" style="background:#25D366;color:white;padding:4px 8px;border-radius:6px;font-size:10px;text-decoration:none;margin-right:4px">💬</a>`:''}<button onclick="pedirResena('${n.replace(/'/g,"\\'")}','${(c.tel||'').replace(/'/g,"\\'")}') " style="background:var(--rosa);color:white;border:none;padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer">⭐ Reseña</button></td>
     </tr>`).join('');
@@ -1151,7 +1154,7 @@ function renderCompras() {
     return `<tr>
       <td style="white-space:nowrap">${formatFecha(c.fecha)}</td>
       <td style="font-weight:500">${c.mayorista}</td>
-      <td style="font-size:11px;color:var(--text-muted)">${flores}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${flores}</td>
       <td>${c.total!=null?c.total+'€':'—'}</td>
       <td style="font-size:11px">${c.notas||'—'}</td>
     </tr>`;

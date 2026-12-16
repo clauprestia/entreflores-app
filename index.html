@@ -1424,7 +1424,7 @@ function actualizarDiferencia() {
 async function cargarPresetsPrecio() {
   const { data, error } = await sb.from('productos').select('precio').eq('disponible', true);
   if (error || !data) return;
-  const precios = [...new Set(data.map(p => Number(p.precio)).filter(n => n > 0))].sort((a, b) => a - b);
+  const precios = [...new Set([20, ...data.map(p => Number(p.precio)), 100].filter(n => n > 0))].sort((a, b) => a - b);
   document.getElementById('precio-presets').innerHTML = precios.map(p =>
     `<button type="button" onclick="setPrecio(${p})" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">${p} €</button>`
   ).join('');

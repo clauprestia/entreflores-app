@@ -1229,16 +1229,16 @@ function setPago(metodo) {
   actualizarDiferencia();
   const tpvBtn = document.getElementById('pago-tpv');
   const efBtn = document.getElementById('pago-efectivo');
-  const base = 'flex:1;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:DM Sans,sans-serif';
+  const base = 'flex:1;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:DM Sans,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px';
   if (metodo === 'tpv') {
-    tpvBtn.innerHTML = '<span style="font-size:20px">💳</span> TPV';
+    tpvBtn.innerHTML = '<span style="font-size:28px;line-height:1">💳</span> TPV';
     tpvBtn.style.cssText = base + ';border:2px solid #00bcd4;background:#0a2a2e;color:#e0f7fa';
-    efBtn.innerHTML = '<span style="font-size:20px">💰</span> Cash';
+    efBtn.innerHTML = '<span style="font-size:28px;line-height:1">💰</span> Cash';
     efBtn.style.cssText = base + ';border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0';
   } else {
-    efBtn.innerHTML = '<span style="font-size:20px">💰</span> Cash';
+    efBtn.innerHTML = '<span style="font-size:28px;line-height:1">💰</span> Cash';
     efBtn.style.cssText = base + ';border:2px solid #00bcd4;background:#0a2a2e;color:#e0f7fa';
-    tpvBtn.innerHTML = '<span style="font-size:20px">💳</span> TPV';
+    tpvBtn.innerHTML = '<span style="font-size:28px;line-height:1">💳</span> TPV';
     tpvBtn.style.cssText = base + ';border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0';
   }
 }

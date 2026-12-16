@@ -96,6 +96,7 @@ textarea { resize: vertical; min-height: 56px; }
 .ramo-sel-badge { display: inline-block; background: var(--cyan-light); color: var(--cyan-dark); font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
 .btn-primary { background: var(--rosa); color: white; border: none; padding: 11px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; width: 100%; margin-top: 4px; }
 .btn-primary:hover { background: var(--rosa-dark); }
+#tab-nueva .btn-primary { background: #b26a91; }
 .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
 .stat { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
 .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--rosa); }
@@ -380,7 +381,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
   <div id="tab-tarjetas" class="section">
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div><div class="card-title" style="margin:0">Gift Stock</div><div id="tarjetas-resumen" style="font-size:13px;color:var(--text-muted);margin-top:4px">Cargando…</div></div>
-      <button onclick="imprimirTarjetas()" style="background:var(--rosa);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif">🖨️ Imprimir sin vender</button>
+      <button onclick="descargarParaImprenta()" style="background:var(--rosa);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif">📄 Descargar para imprenta</button>
     </div>
     <div class="card" style="margin-top:12px">
       <input type="text" id="tarjetas-buscar" placeholder="Escribí el código, ej: EF30-ABC123" autocomplete="off" oninput="buscarTarjeta(this.value)" style="width:100%">
@@ -463,6 +464,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const SUPABASE_URL = 'https://nepwcqqihgarwxtopfpc.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lcHdjcXFpaGdhcnd4dG9wZnBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNDczNDUsImV4cCI6MjA5NTkyMzM0NX0.pvak9bJ52ORP33B7tQ61WA8rszJGtx-6-BhDKi2fzvc';
@@ -1289,6 +1291,39 @@ function buscarTarjeta(val) {
   const t = tarjetasCache.find(x => x.codigo === c);
   if (t) box.innerHTML = `<div style="max-width:200px;margin:0 auto">${tarjetaHTML(t)}</div>`;
   else box.innerHTML = c.length >= 6 ? '<p style="text-align:center;color:var(--text-muted)">No hay ninguna tarjeta con ese código.</p>' : '';
+}
+// Genera el PDF para la imprenta: una página por tarjeta sin vender (reverso con QR, código e importe)
+function generarReversos(lista) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: [90, 53], orientation: 'landscape' });
+  lista.forEach((t, i) => {
+    if (i > 0) doc.addPage([90, 53], 'landscape');
+    doc.setFillColor(247, 243, 234); doc.rect(0, 0, 90, 53, 'F');
+    doc.setTextColor(30, 30, 30);
+    doc.setFont('times', 'italic'); doc.setFontSize(15);
+    doc.text('Tú regalas,', 6, 11); doc.text('ellos eligen.', 6, 18);
+    doc.setFont('times', 'normal'); doc.setFontSize(9);
+    doc.text('Para: ______________________', 6, 26);
+    doc.text('De: ________________________', 6, 33);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+    doc.text('Válida para ramos, box, plantas y regalería. Se usa en una sola compra, por el total. No se devuelve el cambio.', 6, 40, { maxWidth: 50 });
+    doc.text('Canjeable en Entreflores · Maestro José Garberí Serrano 14, local 14 (PAU 5), Alicante', 6, 48, { maxWidth: 50 });
+    const q = qrcode(0, 'M'); q.addData(URL_TARJETAS + '?gc=' + t.codigo); q.make();
+    const n = q.getModuleCount(); const size = 22; const m = size / n; const x0 = 62, y0 = 8;
+    doc.setFillColor(255, 255, 255); doc.rect(x0 - 1, y0 - 1, size + 2, size + 2, 'F');
+    doc.setFillColor(0, 0, 0);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) doc.rect(x0 + c * m, y0 + r * m, m, m, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.text(t.codigo, x0 + size / 2, y0 + size + 4, { align: 'center' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text('Vale por ' + t.importe + ' €', x0 + size / 2, y0 + size + 8, { align: 'center' });
+  });
+  return doc;
+}
+async function descargarParaImprenta() {
+  const { data, error } = await sb.from('gift_cards').select('codigo,importe,estado').eq('estado', 'sin_vender').neq('codigo', 'DEMO').order('importe').order('codigo');
+  if (error) { showToast('No se pudo preparar el archivo: ' + error.message); return; }
+  if (!data || !data.length) { showToast('No hay tarjetas sin vender'); return; }
+  generarReversos(data).save('Gift Cards - reversos para imprenta.pdf');
+  showToast('✓ Archivo descargado: ' + data.length + ' tarjetas');
 }
 function imprimirTarjetas() {
   // Al imprimir, el CSS oculta las activas y canjeadas: solo salen las que quedan sin vender

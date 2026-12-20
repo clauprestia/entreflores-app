@@ -197,10 +197,11 @@ tr:hover td { background: rgba(255,255,255,0.08); }
   #tab-nueva button[onclick^="setCodigoPais"] { width: 40px !important; height: 40px !important; }
 }
 @media (min-width: 501px) {
-  .header > img { height: 68px !important; }
+  .header > img { height: 78px !important; margin-top: 8px !important; }
   #tab-nueva .card-title { font-size: 24px !important; }
-  #tab-nueva .card-title button { font-size: 16px !important; }
-  #pago-row { justify-content: center !important; }
+  #tab-nueva .card-title button { font-size: 19px !important; padding: 8px 14px !important; }
+  #tab-nueva .card-title button img { height: 30px !important; }
+  #pago-row { justify-content: center !important; gap: 40px !important; }
   #pago-tpv, #pago-efectivo { flex: 0 0 auto !important; width: 32% !important; }
 }
 </style>
@@ -218,7 +219,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
       <label>Contraseña</label>
       <div style="position:relative">
         <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginUser()">
-        <button onclick="togglePass()" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px">👁</button>
+        <button onclick="togglePass()" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;filter:grayscale(1)">👁</button>
       </div>
     </div>
     <button class="btn-login" onclick="loginUser()">Entrar</button>

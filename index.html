@@ -231,6 +231,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
   #tab-nueva div:has(> #input-precio) { flex: 0 0 40% !important; }
   #tab-nueva div:has(> div:has(> #input-precio)) { gap: 28px !important; }
   #tab-nueva div:has(> #input-cantidad) > label { text-align: center !important; }
+  #items-box { display: flex !important; }
   #tab-nueva #pago-tpv > *, #tab-nueva #pago-efectivo > * { font-size: 26px !important; }
   #tab-nueva .btn-primary { min-height: 60px !important; height: auto !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; }
   #tab-nueva > .card > .card-title > button { position: absolute !important; right: 0 !important; top: 50% !important; transform: translateY(-50%) !important; }
@@ -909,6 +910,49 @@ document.addEventListener('click', e => {
   }
 });
 
+let itemsVenta = [];
+function itemActual(){
+  const precio = parseFloat(document.getElementById('input-precio').value)||0;
+  const cant = parseInt(document.getElementById('input-cantidad').value)||1;
+  const nombre = selectedRamo || document.getElementById('input-producto').value.trim() || tipoVenta;
+  return { nombre, tipo: tipoVenta, precio, cantidad: cant };
+}
+function totalItemsVenta(){ return itemsVenta.reduce((t,it)=>t+it.precio*it.cantidad,0); }
+function agregarItemVenta(){
+  const it = itemActual();
+  if (!it.precio) { showToast('Poné el precio del producto'); return; }
+  itemsVenta.push(it);
+  document.getElementById('input-precio').value = '';
+  document.getElementById('input-cantidad').value = '1';
+  document.getElementById('input-producto').value = '';
+  selectedRamo = null;
+  renderRamos(seccionActiva);
+  renderItemsVenta();
+  actualizarTotalHint();
+}
+function quitarItemVenta(i){ itemsVenta.splice(i,1); renderItemsVenta(); actualizarTotalHint(); }
+function renderItemsVenta(){
+  const list = document.getElementById('items-list'); if(!list) return;
+  list.innerHTML = itemsVenta.length
+    ? itemsVenta.map((it,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.5"><span>${it.cantidad}× ${it.nombre}</span><span>${it.precio*it.cantidad} € <button type="button" onclick="quitarItemVenta(${i})" style="background:none;border:none;color:#ffffff;cursor:pointer;font-size:14px">×</button></span></div>`).join('')
+    : '<div style="font-size:14px;color:#8a9bb0">Sin productos cargados</div>';
+  document.getElementById('items-total').textContent = 'Total: ' + totalItemsVenta() + ' €';
+}
+function crearItemsBox(){
+  const precioInput = document.getElementById('input-precio');
+  if (!precioInput || document.getElementById('items-box')) return;
+  const row = precioInput.parentElement.parentElement;
+  const box = document.createElement('div');
+  box.id = 'items-box';
+  box.style.cssText = 'display:none;flex:1;min-width:0;flex-direction:column;gap:4px';
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#ffffff;font-weight:600;font-size:16px;text-transform:uppercase">Productos</span><button type="button" onclick="agregarItemVenta()" style="background:#1e2d38;border:1px solid #2a3545;color:#ffffff;border-radius:8px;padding:4px 10px;font-size:14px;cursor:pointer">+ Agregar</button></div>'
+    + '<div id="items-list" style="max-height:72px;overflow-y:auto"></div>'
+    + '<div id="items-total" style="color:#ffffff;font-weight:600;font-size:16px;text-align:right">Total: 0 €</div>';
+  row.appendChild(box);
+  renderItemsVenta();
+}
+document.addEventListener('DOMContentLoaded', crearItemsBox);
+if (document.readyState !== 'loading') crearItemsBox();
 async function guardarVenta() {
   const nombre = document.getElementById('input-cliente').value.trim();
   const telefono = document.getElementById('input-tel').value.trim();
@@ -923,7 +967,7 @@ async function guardarVenta() {
   const producto = document.getElementById('input-producto').value.trim();
   if (!nombre) { showToast('Falta el nombre del cliente'); return; }
   if ((tipoVenta === 'planta' || tipoVenta === 'regaleria') && !producto) { showToast('Describí el producto'); return; }
-  const venta = {
+  let venta = {
     nombre, telefono, barrio, cumple: cumple||null, tipo: tipoVenta,
     ramo: selectedRamo || null, producto: producto || null,
     precio: precio ? parseFloat(precio) : null,
@@ -931,6 +975,15 @@ async function guardarVenta() {
     cantidad: parseInt(cantidad)||1,
     ocasion, canal: canal || null, fecha: fecha||new Date().toISOString().split('T')[0], notas
   };
+  if (itemsVenta.length) {
+    const extra = (parseFloat(precio)||0) > 0 ? [itemActual()] : [];
+    const todos = [...itemsVenta, ...extra];
+    venta.items = JSON.stringify(todos);
+    venta.precio = todos.reduce((t,it)=>t+it.precio*it.cantidad,0);
+    venta.cantidad = 1;
+    venta.ramo = todos.length === 1 ? todos[0].nombre : 'Varios (' + todos.length + ')';
+    venta.producto = null;
+  }
   const canje = giftCanje;
   let error;
   if (canje) {
@@ -948,6 +1001,7 @@ async function guardarVenta() {
   document.getElementById('input-ocasion').value = '';
   document.getElementById('input-canal').value = '';
   document.getElementById('input-cantidad').value = '1';
+  itemsVenta = []; renderItemsVenta();
   selectedRamo = null;
   document.getElementById('ramo-sel-badge').style.display = 'none';
   renderRamos(seccionActiva);
@@ -1586,6 +1640,7 @@ function actualizarTotalHint(){
   const p=parseFloat(document.getElementById('input-precio').value)||0;
   const c=parseInt(document.getElementById('input-cantidad').value)||1;
   if(c>1 && p){ h.textContent='Total: '+(p*c)+' €'; } else { h.textContent='Total: 0 €'; }
+  if(itemsVenta.length){ h.textContent='Total: '+(totalItemsVenta()+(p*c))+' €'; h.style.visibility='visible'; return; }
   h.dataset.on = (c>1 && p) ? '1' : '';
   h.style.visibility = (c>1 && p) ? 'visible' : 'hidden';
 }

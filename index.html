@@ -1001,7 +1001,7 @@ function renderVentas() {
       <td style="font-weight:500">${v.nombre}</td>
       <td style="font-size:13px">${tipoEmoji}</td>
       <td><span class="badge badge-rosa">${nombreProducto}</span></td>
-      <td>${v.precio!=null?v.precio+'€':'—'} ${pagoEmoji}</td>
+      <td>${v.precio!=null?(window.matchMedia('(min-width: 501px)').matches && (v.cantidad||1)>1 ? (v.precio*(v.cantidad||1))+'€ ('+v.cantidad+' × '+v.precio+')' : v.precio+'€'):'—'} ${pagoEmoji}</td>
       <td>${v.cantidad||1}</td>
       <td style="font-size:11px">${v.ocasion||'—'}</td>
     </tr>`;

@@ -303,6 +303,14 @@ tr:hover td { background: rgba(255,255,255,0.08); }
         <div><label class="field-label">Fecha</label><input type="date" id="input-fecha"></div>
       </div>
       <div class="field-full">
+        <label class="field-label">¿Cómo nos conoció?</label>
+        <select id="input-canal">
+          <option value="">— no preguntado —</option>
+          <option>Instagram</option><option>Google</option><option>Pasó por la puerta</option>
+          <option>Recomendación</option><option>WhatsApp o Telegram</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="field-full">
         <label class="field-label">Notas</label>
         <textarea id="input-notas" placeholder="Ama las peonías, pide por WhatsApp..."></textarea>
       </div>
@@ -813,6 +821,7 @@ async function guardarVenta() {
   const precio = document.getElementById('input-precio').value;
   const cantidad = document.getElementById('input-cantidad').value || 1;
   const ocasion = document.getElementById('input-ocasion').value;
+  const canal = document.getElementById('input-canal').value;
   const fecha = document.getElementById('input-fecha').value;
   const notas = document.getElementById('input-notas').value.trim();
   const producto = document.getElementById('input-producto').value.trim();
@@ -824,7 +833,7 @@ async function guardarVenta() {
     precio: precio ? parseFloat(precio) : null,
     pago_metodo: pagoMetodo,
     cantidad: parseInt(cantidad)||1,
-    ocasion, fecha: fecha||new Date().toISOString().split('T')[0], notas
+    ocasion, canal: canal || null, fecha: fecha||new Date().toISOString().split('T')[0], notas
   };
   const canje = giftCanje;
   let error;
@@ -841,6 +850,7 @@ async function guardarVenta() {
   if (canje) { cancelarCanje(); limpiarGiftURL(); if (currentRol === 'duena') cargarGiftResumen(); }
   ['input-cliente','input-tel','input-barrio','input-precio','input-notas','input-cumple','input-producto'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
   document.getElementById('input-ocasion').value = '';
+  document.getElementById('input-canal').value = '';
   document.getElementById('input-cantidad').value = '1';
   selectedRamo = null;
   document.getElementById('ramo-sel-badge').style.display = 'none';

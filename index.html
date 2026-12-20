@@ -40,8 +40,8 @@ body > * { position: relative; z-index: 1; }
 .login-error { color: #c0392b; font-size: 13px; margin-top: 10px; display: none; }
 .app { display: none; }
 .header { background: rgba(13,13,13,0.75); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 8px 2%; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 4px; }
-.nav { display: flex; gap: 4px; flex-wrap: nowrap; justify-content: center; flex: 1; min-width: 0; }
-.nav button { background: transparent; border: 1px solid transparent; padding: 8px 12px; border-radius: 10px; font-size: 16px; white-space: nowrap; font-family: 'DM Sans', sans-serif; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+.nav { display: flex; gap: 4px; flex-wrap: nowrap; justify-content: center; flex: 1 1 auto; min-width: 0; }
+.nav button { background: transparent; border: 1px solid transparent; padding: 8px 10px; border-radius: 10px; font-size: 15px; white-space: nowrap; font-family: 'DM Sans', sans-serif; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
 .nav button.active { background: var(--cyan-light); color: var(--cyan-dark); font-weight: 500; border: 1px solid var(--cyan); }
 .nav button:hover:not(.active) { background: rgba(255,255,255,0.06); }
 .nav .ico { font-size: 22px; line-height: 1; }
@@ -153,7 +153,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
 .config-add button { background: var(--rosa); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
 .del-btn { background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 16px; padding: 2px 6px; }
 .del-btn:hover { color: #c0392b; }
-.tipo-btn { background: #1e2d38; border: 1px solid #2a3545; border-radius: 10px; padding: 10px 8px; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; width: 100%; cursor: pointer; font-family: 'DM Sans', sans-serif; color: #8a9bb0; transition: all .15s; }
+.tipo-btn { background: #1e2d38; border: 1px solid #2a3545; border-radius: 10px; padding: 10px 6px; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; width: 100%; cursor: pointer; font-family: 'DM Sans', sans-serif; color: #8a9bb0; transition: all .15s; }
 .tipo-btn .emoji { font-size: 26px; line-height: 1; }
 .tipos-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 4px; }
 .tipo-btn:hover { border-color: var(--steel-mid); background: #243242; }
@@ -187,17 +187,21 @@ tr:hover td { background: rgba(255,255,255,0.08); }
 <style id="fit-balanceada">
 @media (max-width: 500px) {
   #tab-nueva .card { padding: 14px 14px !important; }
-  #tab-nueva .card-title { font-size: 26px !important; margin-bottom: 10px !important; white-space: nowrap; }
+  #tab-nueva .card-title { font-size: 24px !important; margin-bottom: 10px !important; }
   #tab-nueva label.field-label { font-size: 14px !important; }
-  #tab-nueva .card-title button { font-size: 16px !important; white-space: nowrap; }
-  .header > img { height: 52px !important; }
-  #pago-row { justify-content: center !important; }
-  #pago-tpv, #pago-efectivo { flex: 0 0 auto !important; width: 100px !important; }
+  #tab-nueva .card-title button { font-size: 15px !important; }
   #tab-nueva .field-full { margin-bottom: 10px !important; }
   #tab-nueva .tipos-row { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
   #tab-nueva .tipo-btn { padding: 8px 4px !important; font-size: 13px !important; }
   #tab-nueva .tipo-btn .emoji { font-size: 22px !important; }
   #tab-nueva button[onclick^="setCodigoPais"] { width: 40px !important; height: 40px !important; }
+}
+@media (min-width: 501px) {
+  .header > img { height: 68px !important; }
+  #tab-nueva .card-title { font-size: 24px !important; }
+  #tab-nueva .card-title button { font-size: 16px !important; }
+  #pago-row { justify-content: center !important; }
+  #pago-tpv, #pago-efectivo { flex: 0 0 auto !important; width: 32% !important; }
 }
 </style>
 </head>

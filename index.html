@@ -227,6 +227,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
   #tab-nueva #pago-efectivo { text-transform: uppercase !important; }
   #tab-nueva select { font-size: 16px !important; }
   #tab-nueva #input-cantidad { font-size: 20px !important; font-weight: 700 !important; }
+  #tab-nueva #total-hint { display: inline !important; }
   #tab-nueva #pago-tpv > *, #tab-nueva #pago-efectivo > * { font-size: 26px !important; }
   #tab-nueva .btn-primary { min-height: 60px !important; height: auto !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; }
   #tab-nueva > .card > .card-title > button { position: absolute !important; right: 0 !important; top: 50% !important; transform: translateY(-50%) !important; }
@@ -332,7 +333,7 @@ tr:hover td { background: rgba(255,255,255,0.08); }
           <button type="button" id="pago-efectivo" onclick="setPago('efectivo')" style="flex:1;padding:7px 12px;border-radius:8px;border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px"><span style="font-size:28px;line-height:1">💰</span> Cash</button>
         </div>
       </div>
-      <div class="field-full"><div style="display:flex;gap:10px;align-items:flex-end"><div style="flex:1"><label class="field-label" style="color:#ffffff;font-weight:600;font-size:16px">Precio (€)</label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"></div><div style="width:110px"><label class="field-label" style="color:#ffffff;font-weight:600;font-size:16px">Cantidad</label><div style="position:relative"><input type="number" id="input-cantidad" placeholder="1" min="1" value="1" style="padding-right:30px"><div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px"><button type="button" onclick="cambiarCantidad(1)" style="background:none;border:none;color:#ffffff;font-size:14px;line-height:1;cursor:pointer;padding:2px 4px">▲</button><button type="button" onclick="cambiarCantidad(-1)" style="background:none;border:none;color:#ffffff;font-size:14px;line-height:1;cursor:pointer;padding:2px 4px">▼</button></div></div></div></div><div id="precio-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
+      <div class="field-full"><div style="display:flex;gap:10px;align-items:flex-end"><div style="flex:1"><label class="field-label" style="color:#ffffff;font-weight:600;font-size:16px">Precio (€)<span id="total-hint" style="display:none;margin-left:10px;text-transform:none">Total: 0 €</span></label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"></div><div style="width:110px"><label class="field-label" style="color:#ffffff;font-weight:600;font-size:16px">Cantidad</label><div style="position:relative"><input type="number" id="input-cantidad" placeholder="1" min="1" value="1" style="padding-right:30px"><div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px"><button type="button" onclick="cambiarCantidad(1)" style="background:none;border:none;color:#ffffff;font-size:14px;line-height:1;cursor:pointer;padding:2px 4px">▲</button><button type="button" onclick="cambiarCantidad(-1)" style="background:none;border:none;color:#ffffff;font-size:14px;line-height:1;cursor:pointer;padding:2px 4px">▼</button></div></div></div></div><div id="precio-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
       <div class="field-full">
         <label class="field-label" style="color:#ffffff;font-weight:600">Nos conoció por:</label>
         <select id="input-canal">
@@ -1575,6 +1576,18 @@ function showToast(msg){
 sb.auth.onAuthStateChange((event,session)=>{
   if(session){currentUser=session.user;loadUserRole().then(showApp);}
 });
+</script>
+<script>
+function actualizarTotalHint(){
+  const h=document.getElementById('total-hint'); if(!h) return;
+  const p=parseFloat(document.getElementById('input-precio').value)||0;
+  const c=parseInt(document.getElementById('input-cantidad').value)||1;
+  if(c>1 && p){ h.textContent='Total: '+(p*c)+' €'; } else { h.textContent='Total: 0 €'; }
+  h.dataset.on = (c>1 && p) ? '1' : '';
+  h.style.visibility = (c>1 && p) ? 'visible' : 'hidden';
+}
+document.addEventListener('input', function(e){ if(e.target && (e.target.id==='input-precio'||e.target.id==='input-cantidad')) actualizarTotalHint(); });
+document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('button')) setTimeout(actualizarTotalHint,0); });
 </script>
 </body>
 </html>

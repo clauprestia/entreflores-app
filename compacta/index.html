@@ -230,6 +230,11 @@ tr:hover td { background: rgba(255,255,255,0.08); }
   #precio-presets { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; padding-bottom: 2px; }
   #precio-presets > * { flex: 0 0 auto !important; }
   html, body { min-height: 100% !important; }
+  #tab-nueva, #tab-nueva * { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+  #tab-nueva .ramo-toggle { font-size: 12px !important; white-space: normal !important; }
+  #tab-nueva #detalles-toggle span:first-child { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  #tab-nueva #detalles-toggle span span { font-size: 11px !important; }
+  #tab-nueva .btn-primary { position: sticky !important; bottom: 0 !important; z-index: 5 !important; margin-top: 6px !important; padding: 12px !important; }
   #tab-nueva button[onclick^="setCodigoPais"] + *, #tab-nueva #input-tel { margin-bottom: 0 !important; }
 }
 </style>

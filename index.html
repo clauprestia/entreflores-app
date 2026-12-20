@@ -104,7 +104,7 @@ textarea { resize: vertical; min-height: 56px; }
 #input-precio::-webkit-inner-spin-button, #input-precio::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 #input-precio { -moz-appearance: textfield; font-size: 20px; font-weight: 600; }
 #input-tel { font-size: 18px; color: #ffffff; }
-#tab-nueva label.field-label { color: #ffffff; }
+#tab-nueva label.field-label { color: #ffffff; font-size: 13px; }
 #tab-nueva > .card > .card-title { color: #ffffff; }
 .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
 .stat { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
@@ -182,6 +182,19 @@ tr:hover td { background: rgba(255,255,255,0.08); }
   .nav button span:not(.ico) { display: none; }
   .field-row, .field-row.triple { grid-template-columns: 1fr; }
   body { background-image: none; }
+}
+</style>
+<style id="fit-balanceada">
+@media (max-width: 500px) {
+  #tab-nueva .card { padding: 14px 14px !important; }
+  #tab-nueva .card-title { font-size: 24px !important; margin-bottom: 10px !important; }
+  #tab-nueva label.field-label { font-size: 14px !important; }
+  #tab-nueva .card-title button { font-size: 15px !important; }
+  #tab-nueva .field-full { margin-bottom: 10px !important; }
+  #tab-nueva .tipos-row { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
+  #tab-nueva .tipo-btn { padding: 8px 4px !important; font-size: 13px !important; }
+  #tab-nueva .tipo-btn .emoji { font-size: 22px !important; }
+  #tab-nueva button[onclick^="setCodigoPais"] { width: 40px !important; height: 40px !important; }
 }
 </style>
 </head>

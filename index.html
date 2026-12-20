@@ -841,7 +841,9 @@ function elegirCliente(nombre) {
 function buscarBarrio(val) {
   const box = document.getElementById('barrio-box');
   if (!val || val.length < 2) { box.style.display = 'none'; return; }
-  const matches = BARRIOS.filter(b => b.toLowerCase().includes(val.toLowerCase())).slice(0,6);
+  const quitarAcentos = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = quitarAcentos(val.trim());
+  const matches = BARRIOS.filter(b => quitarAcentos(b).startsWith(q)).slice(0,6);
   if (!matches.length) { box.style.display = 'none'; return; }
   box.innerHTML = matches.map(b => `<div class="suggest-item" onclick="elegirBarrio('${b}')">${b}</div>`).join('');
   box.style.display = 'block';

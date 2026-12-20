@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entreflores — Gestión</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rosa: #8e4a6d;
+  --rosa-light: #24141d;
+  --rosa-dark: #b86f95;
+  --cyan: #00bcd4;
+  --cyan-light: #0a2a2e;
+  --cyan-dark: #80deea;
+  --steel-dark: #90a4ae;
+  --steel-light: #2a3540;
+  --steel-mid: #78909c;
+  --text: #e8e8e8;
+  --text-muted: #c3ccd8;
+  --border: #2a3545;
+  --bg: #0d0d0d;
+  --white: rgba(22,34,48,0.75);
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background-color: #0d0d0d; background-image: url("tapiz.jpg"); background-repeat: no-repeat; background-size: cover; background-position: center center; background-attachment: fixed; color: var(--text); min-height: 100vh; font-size: 15px; position: relative; }
+body::before { content: ''; position: fixed; inset: 0; background: rgba(13,13,13,0.82); pointer-events: none; z-index: 0; }
+body > * { position: relative; z-index: 1; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.login-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 40px 36px; width: 100%; max-width: 380px; text-align: center; }
+.login-field { margin-bottom: 14px; text-align: left; }
+.login-field label { display: block; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: 6px; }
+.login-field input { width: 100%; font-size: 14px; font-family: 'DM Sans', sans-serif; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); color: var(--text); outline: none; }
+.login-field input:focus { border-color: var(--cyan); }
+.btn-login { background: var(--rosa); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; width: 100%; margin-top: 8px; }
+.btn-login:hover { background: var(--rosa-dark); }
+.login-error { color: #c0392b; font-size: 13px; margin-top: 10px; display: none; }
+.app { display: none; }
+.header { background: rgba(13,13,13,0.75); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 8px 2%; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 4px; }
+.nav { display: flex; gap: 4px; flex-wrap: nowrap; justify-content: center; flex: 1; min-width: 0; }
+.nav button { background: transparent; border: 1px solid transparent; padding: 8px 12px; border-radius: 10px; font-size: 16px; white-space: nowrap; font-family: 'DM Sans', sans-serif; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+.nav button.active { background: var(--cyan-light); color: var(--cyan-dark); font-weight: 500; border: 1px solid var(--cyan); }
+.nav button:hover:not(.active) { background: rgba(255,255,255,0.06); }
+.nav .ico { font-size: 22px; line-height: 1; }
+.nav .ico-plus { font-size: 26px; font-weight: 700; color: #ffffff; font-family: 'DM Sans', sans-serif; }
+.nav .ico-cart { filter: brightness(1.35) saturate(1.2); }
+.header-right .btn-sm .ico-key { font-size: 26px; line-height: 1; }
+.header-right { display: flex; align-items: center; gap: 6px; }
+.user-badge { font-size: 17px; font-weight: 500; color: var(--text-muted); }
+.btn-sm { background: transparent; border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; font-size: 17px; cursor: pointer; color: var(--text-muted); font-family: 'DM Sans', sans-serif; }
+.section { display: none; padding: 16px; max-width: 76.75%; margin: 0 auto; }
+.section.active { display: block; }
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+.card-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--rosa-dark); margin-bottom: 14px; }
+label.field-label { display: block; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: 5px; }
+input, select, textarea { width: 100%; font-size: 14px; font-family: 'DM Sans', sans-serif; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; background: #162230; color: var(--text); outline: none; -webkit-appearance: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+textarea { resize: vertical; min-height: 56px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+.field-full { margin-bottom: 12px; }
+.ramo-seccion-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.rst { font-size: 11px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 20px; background: transparent; cursor: pointer; color: var(--text-muted); font-family: 'DM Sans', sans-serif; }
+.rst.active { background: var(--steel-mid); color: white; border-color: var(--steel-mid); }
+.ramo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; margin-bottom: 6px; max-height: 240px; overflow-y: auto; }
+.ramo-btn { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; text-align: left; cursor: pointer; font-family: 'DM Sans', sans-serif; width: 100%; }
+.ramo-btn:hover { border-color: var(--cyan); background: var(--cyan-light); }
+.ramo-btn.selected { border: 1.5px solid var(--cyan); background: var(--cyan-light); }
+.ramo-btn .rn { font-size: 12px; font-weight: 500; color: var(--text); display: block; margin-bottom: 2px; }
+.ramo-btn .rp { font-size: 10px; color: var(--text-muted); }
+.tarjetas-grid { display: none; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+.tarjeta { background: #fff; color: #1d1b18; border-radius: 10px; padding: 14px; text-align: center; border: 1px solid var(--border); }
+.tarjeta .qr svg { width: 150px; height: 150px; display: block; margin: 0 auto; }
+.tarjeta .cod { font-family: monospace; font-size: 14px; letter-spacing: 1px; margin-top: 6px; font-weight: 600; }
+.tarjeta .imp { font-size: 13px; margin-top: 2px; }
+.tarjeta .est { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-top: 6px; }
+.est-sin_vender { background: #eceff1; color: #455a64; }
+.est-activa { background: #f8d7e6; color: #8e2a5c; }
+.est-canjeada { background: #e0e0e0; color: #757575; text-decoration: line-through; }
+.tarjeta.canjeada { opacity: .6; }
+@media print {
+  body * { visibility: hidden !important; }
+  #tab-tarjetas, #tab-tarjetas * { visibility: visible !important; }
+  #tab-tarjetas { position: absolute; left: 0; top: 0; width: 100%; padding: 0; }
+  #tab-tarjetas > .card { display: none !important; }
+  #tarjetas-grid { display: grid !important; gap: 6mm; }
+  .tarjeta.canjeada, .tarjeta.activa { display: none !important; }
+  .tarjeta { break-inside: avoid; border: 1px dashed #999; }
+  .tarjeta .est { display: none; }
+}
+.ramo-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; margin-bottom: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 16px; text-align: left; cursor: pointer; }
+.ramo-toggle:hover { border-color: var(--cyan); }
+#detalles-toggle { border-color: var(--cyan); background: var(--cyan-light); color: #ffffff; }
+#detalles-toggle .chev { color: #ffffff; }
+.ramo-toggle .chev { transition: transform .2s; color: var(--text-muted); }
+.ramo-toggle.open .chev { transform: rotate(180deg); }
+.ramo-sel-badge { display: inline-block; background: var(--cyan-light); color: var(--cyan-dark); font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
+.btn-primary { background: var(--rosa); color: white; border: none; padding: 16px 24px; border-radius: 8px; font-size: 17px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; width: 100%; margin-top: 4px; }
+.btn-primary:hover { background: var(--rosa-dark); }
+#tab-nueva .btn-primary, #gift-body .btn-primary { background: var(--rosa); }
+#input-precio::-webkit-inner-spin-button, #input-precio::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+#input-precio { -moz-appearance: textfield; font-size: 20px; font-weight: 600; }
+#input-tel { font-size: 18px; color: #ffffff; }
+#tab-nueva label.field-label { color: #ffffff; }
+#tab-nueva > .card > .card-title { color: #ffffff; }
+.stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+.stat { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
+.stat-num { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--rosa); }
+.stat-lbl { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
+.filtros { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.filtros input, .filtros select { flex: 1; min-width: 120px; }
+.tabla-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #ffffff; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.08); }
+.badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; display: inline-block; }
+.badge-rosa { background: var(--rosa-light); color: var(--rosa-dark); }
+.suggest-wrap { position: relative; }
+.suggest-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 50; background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.08); max-height: 200px; overflow-y: auto; display: none; }
+.suggest-item { padding: 8px 12px; cursor: pointer; font-size: 13px; }
+.suggest-item:hover { background: rgba(255,255,255,0.06); }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: white; padding: 10px 20px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 999; white-space: nowrap; }
+.toast.show { opacity: 1; }
+.empty { text-align: center; padding: 32px; color: var(--text-muted); font-size: 13px; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+.modal-overlay.show { display: flex; }
+.modal { background: #162230; border: 1px solid var(--border); border-radius: 16px; padding: 28px; width: 100%; max-width: 380px; }
+.modal-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--rosa-dark); margin-bottom: 18px; }
+.modal-error { color: #c0392b; font-size: 13px; margin-top: 8px; display: none; }
+.modal-btns { display: flex; gap: 8px; margin-top: 14px; }
+.btn-cancel { flex: 1; background: transparent; color: var(--text); border: 1px solid var(--border); padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+/* Flores selector */
+.flores-selector { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--bg); margin-bottom: 12px; }
+.flores-lista { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; min-height: 32px; }
+.flor-tag { display: flex; align-items: center; gap: 4px; background: var(--rosa-light); color: var(--rosa-dark); padding: 3px 8px; border-radius: 20px; font-size: 12px; }
+.flor-tag button { background: none; border: none; cursor: pointer; color: var(--rosa-dark); font-size: 14px; padding: 0; line-height: 1; }
+.flores-add { display: flex; gap: 6px; }
+.flores-add select { flex: 2; }
+.flores-add input { flex: 1; min-width: 60px; }
+.flores-add button { background: var(--rosa); color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; white-space: nowrap; font-family: 'DM Sans', sans-serif; }
+
+/* Config */
+.config-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.config-item:last-child { border-bottom: none; }
+.config-add { display: flex; gap: 8px; margin-top: 12px; }
+.config-add input { flex: 1; }
+.config-add button { background: var(--rosa); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+.del-btn { background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 16px; padding: 2px 6px; }
+.del-btn:hover { color: #c0392b; }
+.tipo-btn { background: #1e2d38; border: 1px solid #2a3545; border-radius: 10px; padding: 10px 8px; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; width: 100%; cursor: pointer; font-family: 'DM Sans', sans-serif; color: #8a9bb0; transition: all .15s; }
+.tipo-btn .emoji { font-size: 26px; line-height: 1; }
+.tipos-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 4px; }
+.tipo-btn:hover { border-color: var(--steel-mid); background: #243242; }
+.tipo-active { background: var(--steel-dark); border-color: var(--steel-dark); color: #0f1923; font-weight: 500; }
+
+@media (min-width: 501px) {
+  body { zoom: 1.3; }
+}
+
+@media (max-width: 500px) {
+  .header { padding: 6px 10px; height: auto; min-height: 0; gap: 4px; }
+  .header > img { height: 40px !important; }
+  .header-right { gap: 4px; }
+  .header-right .btn-sm { padding: 6px 10px; font-size: 14px; }
+  .header-right .btn-sm .ico-key { font-size: 20px; }
+  .user-badge { font-size: 12px; }
+  .nav { order: 3; width: 100%; flex: none; flex-wrap: nowrap; justify-content: space-between; gap: 2px; padding-top: 4px; }
+  .nav button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 6px 2px; font-size: 14px; gap: 0; }
+  .nav .ico { font-size: 24px; }
+  .nav .ico-plus { font-size: 28px; }
+  .nav button img { height: 20px !important; }
+  .tipos-row { grid-template-columns: repeat(3, 1fr); }
+  .tipo-btn { font-size: 15px; padding: 10px 4px; }
+  .tipo-btn .emoji { font-size: 24px; }
+  .section { max-width: none; }
+  .nav button span:not(.ico) { display: none; }
+  .field-row, .field-row.triple { grid-template-columns: 1fr; }
+  body { background-image: none; }
+}
+</style>
+<style id="fit-balanceada">
+@media (max-width: 500px) {
+  #tab-nueva .card { padding: 14px 14px !important; }
+  #tab-nueva .card-title { font-size: 22px !important; margin-bottom: 10px !important; }
+  #tab-nueva .field-full { margin-bottom: 10px !important; }
+  #tab-nueva .tipos-row { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
+  #tab-nueva .tipo-btn { padding: 8px 4px !important; font-size: 13px !important; }
+  #tab-nueva .tipo-btn .emoji { font-size: 22px !important; }
+  #tab-nueva button[onclick^="setCodigoPais"] { width: 40px !important; height: 40px !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="login-wrap" id="login-screen">
+  <div class="login-card">
+    <img src="logo-white.png" alt="Entreflores" style="width:210px;margin:0 auto 22px;display:block">
+    <div class="login-field">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="tu@email.com" autocomplete="email">
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <div style="position:relative">
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginUser()">
+        <button onclick="togglePass()" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px">👁</button>
+      </div>
+    </div>
+    <button class="btn-login" onclick="loginUser()">Entrar</button>
+    <div class="login-error" id="login-error">Email o contraseña incorrectos</div>
+  </div>
+</div>
+
+<div class="app" id="app-screen">
+  <div class="header">
+    <img src="logo-white.png" alt="Entreflores" style="height:56px">
+    <nav class="nav">
+      <button class="active" onclick="showTab('nueva',this)"><span class="ico ico-plus">+</span> <span>Nueva venta</span></button>
+      <button id="btn-clientes" onclick="showTab('clientes',this)"><span class="ico">👥</span> <span>Clientes</span></button>
+      <button id="btn-ventas" onclick="showTab('ventas',this)"><span class="ico">📋</span> <span>Ventas</span></button>
+      <button id="btn-graficos" onclick="showTab('graficos',this)"><span class="ico">📊</span> <span>Gráficos</span></button>
+      <button id="btn-compras" onclick="showTab('compras',this)"><span class="ico ico-cart">🛒</span> <span>Compras</span></button>
+      <button id="btn-tarjetas" onclick="showTab('tarjetas',this)"><img src="data:image/png;base64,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" alt="" style="height:24px;width:auto;vertical-align:middle;border-radius:3px"> <span>Gift Stock</span></button>
+    </nav>
+    <div class="header-right">
+      <span class="user-badge" id="user-badge"></span>
+      <button class="btn-sm" onclick="abrirCambiarPass()"><span class="ico-key">🔑</span></button>
+      <button class="btn-sm" onclick="logoutUser()">Salir</button>
+    </div>
+  </div>
+
+  <div id="alertas-cumple" style="display:none;background:#fff3cd;border-bottom:1px solid #ffc107;padding:9px 16px;font-size:13px;color:#856404"></div>
+
+  <!-- NUEVA VENTA -->
+  <div id="tab-nueva" class="section active">
+    <div class="card">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:10px">Registrar venta <button type="button" onclick="abrirGiftManual()" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAAAqCAIAAACfs4pBAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAASKADAAQAAAABAAAAKgAAAABzw2LCAAAWMklEQVRoBU1ZyXMbV3oHuhv7vpEAQQBcRGqjtVmyLHlkW/bMSM7EU8lUzeSSmksuk1squSX/Q0455ZhK1VTiqqlkHJcz8S45XmTtEklxJwCCC0hi39Fo5Pf7GppKkwT6vfe9b9/eo7WW/cFisVqGQ6uqWoaGxaJYrBjyxyovFj54tcq3hZBWhesEUDAcDmWHQA+NoVWx8hPw3GHlsvlgSEh8YdIgEpLjWLCRB1nGDszj1QQgJWIiZX5wDBBuMzGP3kwYwoGy1aIJNu4dGkKGYKNV80UATXwAwoi8Di2k/UdQkyQ/hT1+cpEPGTcZE7Tc+nLRnCenXCJ1aNbgUJQC9XCe+2UPV+QxFYmBqTtuF65Hy0RA9ZqsAMqqyi8tBowCRdkFBF8CZ6Iis/IrlEfE8EUe8MjmlyhMRCKPLAkENxO3OYMvUZOoQ3RBdYBb4CAYeARTcCU+WB+xRv75LkwSF9EJg/wwLSbsYz+X4EmWoWKYZInXisHQOrQe18p2u8Oh2VxOh2EQiohkD15MeGEFS6Y9gR+sqS8JjmgTmI8wBLNYYJmR+riBhsEXZaOq6SV4J8CA5rQqCvG9tKrJA2W2is0JKZJrBMJjOhjdYQC7cUycSr+vNxo1wzD8fm9+b2c1lzs/fzI1Nu5ye1VVZTCY+nuJxBxipwFusQp+FEavuC/1i0liBgHwR42Lv8krWWJwmk4k5rJYBsYAwIoC1k1NckRbUnLIDFSjdzGpGJNUrRDMVIDYlKrCTnPZ0u/3v324uPhitdvrTYzFLp2b73UH+UIht7N4/cp7HofSPKo5Ay6b0ynYDcizvL41k046HXZgwo/5SPSOkNItFBUEjIGON1OBJAmgUc6QnWQX0+YDNdEFsJVjSAUzc53oISDmMIAl5V3WjCHVIwRIgzJStJG9Hz5b3i9VorGY0+UqlivF42ommTgolgyr5/nas9WllW//8YOd+ysWddgfDOAn7XbnPz/6bCtXUFSNTBCbaIo6JXGTmCQIA0aQNZMtAIxGtCR3kmvhnaoYsUUs8FXBJQAkolgUVeEuwI3iA1CjGCM8xaNaSR0vjXZ7cW3Lqth6/V6v189MxkOh4P7hps/t0bqD5s7+fn/3MNibclkePbt/XK3NTs7MpGfeeuPVZHxMFCypjQyTG5ONEUcYwTxk1vwDSyBK0gTkQ2PIFnNGApqWoftxGQahczKJwv6cN3eRmPwgeSiyQInM1IMYHFqq9cbyRq7aaGmadnxciYQC165c2NvYaa+Xa3uVTq2nH9WMiDs9l6qpzeWVLDhdmF8A0dcunZPYGw7oETCSmUXAD2NJjMJcwTUKBU3TQFygpAO8i3HJpgjGD04JKlrk5QOEgMC0YoFsimEgNSiaDaWYSgFSJg8hg/06hgN89fUHz5bXtvLhQOC4VN7cyr7z5q8213LVL54XvlvqgXi7c9Cteayac6vW1FuWkBKPRdyKvdfqai47WBwM9Gx+V2XeIG5qmZyxuJCwKRTl4rw8JusAoIRgjPxb4bqAEKGFXQDDF15KigXIacYevaynDzITcafLAaVCd5oAAxfwA3IA+fWh5eCo5HA4bDat1mienp8e6oPvfn83mm9slYoRp+fcREb3HNWP6/m9/dhdS/z2mXAkuvrJI4/fe+r2FXDfrHfuPXx69sycoSOniTDCjlVT6YSGoaDLwTwfOhfeJDmCDdUwoF9ROm0JrSjCPASghOYWvEN3igq5GV3AoGm2jc2sx+nITCb6glSD3qhZ8XFKBo2BsFU9PNp32O0+j+vShTODcmNct1sdtojd7bRqLt16JZApBTr73YPCet6zGu0kvfkvvz89NTt/6zIwQmXj49GrF891uz3aBCZAFRrojXav3Wobg358fExVzfjBPKuCJhUBwLQVpFGtpXLV5bB3unow4Ed8iBmQeGkcoIStxOKQlI5gt9nanQ5gSIzqsmiU2FQeY0xpNFrPV7Yq9UbA79/K5q5evpBKT377v39oLGbtPmfQ7mxZBlu149hmz+N1dvRexWb0vE6jN0j8yYVAIqMbhgYPA3ODYQ9FsK/Tm/hoh8fljz/5yu3xxiL+cCig2exgECH+Ym0zGAwkxiKDgTCM5KkqtWrn48++PjOX2c4V/uxnt/rAa+hiajIJswtOxiWllEfXdb6LuSER2lk4NEIB3FhgW6SNSr0OYdFklEu12czkeCg4cSbTnvIfnfXZpsP71u5Rp7HbqT7d2eoMdZeiaX1ElV7Te1uVg/XtHKwj5CQr0g2BTIUedX3w/MXqjdcvv/2j6/AcU++qTbv38HGt0UAOY2oAE7CeYn26tOzzeYqHZSlunGeZYuwACO5FbDA1pXhZpygTfvhQsYxWERjSM5GFgsFELIKVZqvp9bmxs9dpJ+Yywbfm7ClP6RVP+MZswVo/bNcbFr3T6yWikcqg7nG6/T5/PBKRnEoCEtYMXel0QIT+FotE+v12t9dv9/qdbm9tM9tq92BJuCEUWjwsVSrVfOGgVm8tL68tzM+Va42ZdOrJ4ouDo3Kp0tjO71YqlRfrW7VG69nyylGpIoQoHX7pgvzAF7/RKzIXib8yhfk87qDfB/X0u/1IOLSyns3mCyjQ27mdo0pe0RzBgHv6zVlbfqhollggoExF854OWLr+6pXZxITNJo0l4370S/eyDNFh/vDoeb3RWl3dikVj9x89d9q033/86V/9+i929w/gb48X19BfOJ325bXtmzeubmbzxeOjTrdbrjWXX6x4/aFWuzWVjK+sby6ubr7z1htf3v3+F3/6E1WJsecSbxQdIqWKWGxE6DkUSdIjej+UBevC6RMTidjkRNzr9e4eHJ3ITL5380bYF/a7/K16N29vVi8EsicstpuTY1emb1695nB5Cvt7aAn1ARQFZKI3egRoGnAFJK9mo/H+e+++d+sm0sann99Zz+5EImGnQ81MTlx45ezHf/h8/sTMyvrW/IlMNBJFMzCdmoC3HRwev3L2dL/b3tjceu3KpQdPl25cvZiZTE5OJivVGgzA2iAuB5r8hWuAKpIHuZBwoNn4aqB1qNSb4xFYzn/ixGylVn3yfOnyxXO337396OmTRrM1GPYDAc/83FQcyo/EJ+NJnze4nt2CUOIKpq1ITRwSQcfaFo2Eq7Xa4ot1sDs2Fr147sz6hhvBFvT7gfPMydmZ6dT4Uizg9eiDfjQScTocyIXx8WipWoeiPV6X2+3MpFMOp6NUKtk0bf/wmKj7sBgeBBQiEFLhh4TVv/+b34jXQHJ065xE+UJ3EwkHpibjrW4nV9hHjkOyRgAjVSbGxudnp1EGrl+4mp6cqlabzXY7nYhHgyEQA0qkik63s3twOJOZpO74MDM5nQ6EU1fXw8HA6fkZtJ0BJHKfl8xZhufOzsfCwVDQD54QitgCl9k7KL56fgGBcPLEdDQchKYDAT+M73SAlHpybsbjdkFlYBpesLt3gPoUiYRQoCER0z2jAPEGtZq2QxWKhSH/wNCXX6yhSxyLRPL57Kd37vp8vndv3Fg4fbJSKQcDPk21tbsdvTFITSTcTif1IibjNxK8xsMeHnq/1TKZZFuAzgH8ofVBMYhFAopqPz0322q3Q6FAq9VMjI/Fx8dxgDs1P2W3OxfOnPJ5POFQCMDRSKjdak5OJDS0vMNBJjWBgmHohsp0atFUDUWfejQtBuqkK4/0pZCM7KFSqHZbIben93vTyWmb3bnaRR6slyulcu2Cy+6wR6Joz+AzYEVKOgr7gJiQZpmaVXhXvrCHpCxCcRIyQkO7+8etdtehKfVmA2UOlazX6zrt9ma7W9jJJ5MTSNTRiH9xaeXaa5e7vUHh4NBp15BCAj53t91udnpzM9PNZr3RaEr7IkkdgmlqqVTxpZIjuYBXNCp+KXaTN/AwREt/WKqmkwnwX6/Xj8tVmD8WCR2XSlCw3cZ0Cl0E/F5mBymuZqqFBDhio7coV+t0ArNZkPYvHPQPdF2z2xttVAoUXR528IIY1Gw2HEihKrgJMNSbaFAGOAfCx1AM4E2IRkPTe90G6HZ6OjI+MwcYpTrh7UOfzwtP5sHCdLz6zlMAcIz9gBSTaZqS29kv15vw+4HeQ8PyYHFpM7uFgJ4YS7517Yobzo0GXi6baA3agyoiKYqiIMwGOhMUZxhlaAMsSPEgBE2jliECzBUsG4MeTx+jezL0BrZqrR70e9FPATlcD4lBVW0Uqdt1uVyQHodgqJM0KR4dEH2jw26jxUAJU42dp8IZQMAE0yeeUrmytrEZjydwgowGvDgR7x2VGq0WaiIibjaTZn/JREQ55AXMsyUnJTxAgU84IEHwinlTQMDwQAM5zbbIXDMZwCR3SV8IQwGh6QiYo5+TWeIVKlAOViE2N2DGNBLSgkQSqZEbOIwwAiDo2NgvHm3mdx1Ou8thQ0n1BwKtThdHstmp6elU0gV92ni2ZzPDZ2Qr+Rppi+UEyUr6VumD2AOgOUJR6vT64E5YIQrECvjjmZC8QWTyjURQrTV29opwVnLH6BeR2deQDvrn5dWN7cKBguMCkIEHYGeuR3pALqE3jFoquiLoWBRk5N39fRwWp9PpSrXqdbtAtVSpolttNZseh6Ncwd0OMAAP6hZZoaZFMVQoTAHsmBY+xSDwJfTW7a+++WF5fX1lI0vDgHtFPSpXvvzmfqPZ3sLhzWYTJSHLKYXd4jf3Hq1sbO8XD1H0yRg/iJgcK2qlVv/i6+/AHpCYBQXeARAeCkxIeib09/+0vrqVQ85Dbq3UmqAxk05kC7tDq+b1eo5Lxzakr55ertWYcs3uReiBpOgbqECeI2oJmJmIlXK19k///C9I9LNT6e1sDvQRt4bR//iTO7oxfPBs6d//46Pd/SIUDUYhzL9+8OHJkzNAiNOgqmrwOroW8znvuxDnd757CO3Mz6QYaVShdBiiXdPqlB9vIiRZAWqUwsNS7cHjZ7rem0xNHpfL9VoNabrb46lBs2sol4W9Q7oDPNH0ePgAUNBWaAIY0PQOYAN6xK2i/dvvPhofi7z5xmWv23n+7Hyz1Xq6uJYv7GcLhYmJ8a/vPb74ymk4OOyBrP3h/3xxam5qNpPyuh3T6RSM0+l0gAeFA61wrdZ4srT8+NnSj16/gsopjgZipmQiopAGYVwnYUwnoucbFhT4sUj46eLy3HQKdwgOhxMnJTgk0r1V1R49e4EI9Hmc50/PMTDFONAHLUS/NAUVoSgc/E3L7ezl94p/+5u/RMRmc7VGvYZsCY+4/2RxJj2RHIsiM735+mWYAg69d1jKF4q/fP8WUu65hVOQ6vM73yPyb99848NP7pw7e3pjfaN4XELDcfbUCQQn6YMNMED/sDTqbbRdZAY6olSmORmo7ESm08nrr15Y295RVBRSS7fbLh6XB0NruVxBMZmfSbscDnRYMCBNLJmMqAQR6XAA61E8m6Y+ePJs4fR8YiKxtLTy9b0n0AFMe/XyxfuPn79/6+1v7j2YSibgOJVaLRF34Q5zKj0RCYf7/Z7L6f7tB//VaHfhk199ez+/U7h+5dL2zh66sHQyhKaqpeMCh16PSyy7aodzPXj8/M1r0JEqN3JYYwohOxARlRYH8kwqcSKTikYDR5Uq+kOow+N0ok0Nh/zo8dAoCDBULCphPeOfTOIyQyKY1xFYV7K5nTPzMzhlof3td3vhcKh4eLy5nStVIEm82+2Pj4XXtnJulwdUtrd3ptOT9B5FwYlrt3gI152bm2l19bffuGpTrChiVy6eQzu6d3DIZCmdE1xlaX17dTOPso/OgdtxmSN8iFhSd2A0VA+kvvnZqVy+gPweDQXRAoMSzlrHZbiBe2+/aN4u0LUlqKgVPtARtMPHHGMwHos+eb6MThoiPXy6/NN3buD0gF5sPBbxetxTmeR2dgdU3G43PWpo6L0+WrL7jxdtqvrrX/05yjSItFoduB8y1i9+9mMchZFgDoqHoUDANAcqC050OJGcOzndbLWRBcAW5JPsTE7gipJMK2WsISMh8yDeYEgpl3Q7dFXQMUIc518Xul5kfLNKy3agUHAtTDy0HlSGrPXOjWvb+R3cY8B6CIBUMp6aTOCeIxIMVKr1Swtn0smJ+HgEqHTdevn8wpfffIfk6Pf65ucyqKWwBh74CKSimpxhKO/1y+dtciYAY/3B8O69h1CJ2+HI7R6gE7z4yin0FRp4g0jYROlpAgPXQzhQHJeqU6kJ+hpX6GsAGYuGi0dH/kCwUmt43E4dlw5ycUmJoAB+EliSLdiA7a2xaAhC7e4fbmztXFw447BryDGhAM5gTXDj9/twnKHrQLC+ATfBoQknLpwnIJVcTUnZRSAZSC8MYdgh4PWCDGjndw/Q79tszsGg0em2I+FEJjWps5Wjj9J/6EDQsIYmrQaFlatVBACON2Y5h7iAgeZw9ER6RA2rNZsWAzccIARhzOIOGDiyiIZ4NuPPgjt6B466G1vb7U7/3Tev9vo6aEXCwZ/f/jEOkXRyiMVoIX4UrelMCu9wCum9mPIELxBSFvwxWJBvVXU7l19e3+70cIQNZnON0ycQ/gn8VwiHR+xC2WPXh+0ohcXDo2/vP75x/Uq11gz5faAqFwcgRKr4gD3j47GdvQPsxPVLOBwGDJp0rMo6AQWaisIUPgeD3ngs1ki3pqdSXp8HRoAiUHTPnJoFsLmXW/BABHzgoX0ED4ecNL8QJ1iEG8gUzKDpOPgMB3Cxar2O2yef34PWD36I+qaJtmBVVlxcnv32dx+lUsmJRBwYiVuYo5YoGqJ06Ka/q/DJfRTyRgunjHAg6PO6EQuIQlhfGLMaOi6UgYGug6PAwtmTYApyQBZiHZkUXIsA5J4OLEMhS2/CTQnmUaPwikDnCIygpULBgEI7uhEfix4cFG0O1/s/fUfXux42/rhI5oFS/Ye/+2vRCq0MK4GxL77+vtvp4K4Y3a6Iw5szAJsaRYvwZGn1s6++RqH878/uPnuxNjudjoSQY/CQEYYr6Ju/1LUQogFHVsA3KQKIiYG4uQtaESNzYMqIkJWEQVVhUdDiBbd32Vxh96D44Oky8mp6Iub3ecKRAKor0BEhkaly/SYYIavH4/rlz2/BXN98/+CHx89v/ugabU0PxAb+Rwu1CTs9bgeOepNBxMnNxFgsMR5D6AtzsAfWAS0yCMcUA1mClhPtmJIAiN0CMFOheKM42CSbqQvKK4YarfJfpJjCJhypkNsmHNFkPI6Lx4DPg7iyDIY4ChAN6WGrIecxMmNih6wK7opxVYYjLeQ08zY2CE1Qo5/3e7wqtdngksIzQwl+REcyJRL2mHGwgTPCqWhSAo9ywCG5hxrGr4BS3exmMM85uq64N7n9o8CIcv7HCBu4Kv9hHEIq6p7KpCAjarXcYzqvcGBOCSVKIJFNOKFrim7yIVNkRNDRZ+Ryj+ORCsCjkKAPERBLQMkoeqkjk4sR12I3GhCbgFNmySR0xq4N27FEJKYOKLwokRNkxlwSRuUVBRp5c7QA9cFBKCEZBVY57YhvAY9s4r95kExNdycTPAEJRbE/xy9FFRk45gM3Js9Ylz8KCeOYa6aTskSRaUDg/2JiZRFDdoApJBOsyjGCiDCAwC+PoBCbCHFxJIpj1Fj/D+mpPbqlfa6xAAAAAElFTkSuQmCC" alt="" style="height:22px;width:auto;vertical-align:middle;border-radius:3px"> Gift Card</button></div>
+      <div id="gift-banner" style="display:none;background:#3a1f2b;border:1px solid #91265a;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.4">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b id="gift-banner-titulo"><span data-gift-ic></span> Canje de Gift Card</b><button type="button" onclick="cancelarCanje()" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:13px">Quitar ✕</button></div>
+        <div id="gift-banner-dif" style="margin-top:6px;color:var(--text-muted)"></div>
+      </div>
+
+      <div class="field-full">
+        <label class="field-label">Tipo de venta</label>
+        <div class="tipos-row">
+          <button type="button" id="tipo-ramo" onclick="setTipo('ramo')" class="tipo-btn tipo-active"><span class="emoji">🌸</span> Ramo</button>
+          <button type="button" id="tipo-box" onclick="setTipo('box')" class="tipo-btn"><span class="emoji">🎁</span> Box</button>
+          <button type="button" id="tipo-planta" onclick="setTipo('planta')" class="tipo-btn"><span class="emoji">🪴</span> Planta</button>
+          <button type="button" id="tipo-regaleria" onclick="setTipo('regaleria')" class="tipo-btn"><span class="emoji">💝</span> Regalería</button>
+          <button type="button" id="tipo-eventos" onclick="setTipo('eventos')" class="tipo-btn"><span class="emoji">✨</span> Eventos</button>
+        </div>
+      </div>
+
+      <div class="field-full">
+        <label class="field-label">Cliente</label>
+        <div class="suggest-wrap">
+          <input type="text" id="input-cliente" placeholder="Nombre del cliente..." autocomplete="off" oninput="buscarCliente(this.value)">
+          <div class="suggest-list" id="suggest-box"></div>
+        </div>
+      </div>
+      <div class="field-full">
+        <div><label class="field-label">Teléfono</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <button type="button" onclick="setCodigoPais('+34')" style="width:44px;height:44px;border-radius:8px;border:2px solid #546e7a;background:#1e2d38;color:#e53935;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;font-weight:700;font-size:19px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px;padding:0;flex-shrink:0">E<span style="font-size:11px;color:#ffffff;font-weight:400;text-shadow:none">+34</span></button>
+            <button type="button" onclick="setCodigoPais('+7')" style="width:44px;height:44px;border-radius:8px;border:2px solid #546e7a;background:#1e2d38;color:#ffffff;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;font-weight:700;font-size:19px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px;padding:0;flex-shrink:0">R<span style="font-size:11px;color:#ffffff;font-weight:400;text-shadow:none">+7</span></button>
+            <button type="button" onclick="setCodigoPais('+380')" style="width:44px;height:44px;border-radius:8px;border:2px solid #546e7a;background:#1e2d38;color:#42a5f5;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;font-weight:700;font-size:19px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px;padding:0;flex-shrink:0">U<span style="font-size:11px;color:#ffffff;font-weight:400;text-shadow:none">+380</span></button>
+            <button type="button" onclick="setCodigoPais('+')" style="width:44px;height:44px;border-radius:8px;border:2px solid #546e7a;background:#1e2d38;color:#e8e8e8;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;font-weight:700;font-size:22px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0">+</button>
+          </div>
+          <input type="tel" id="input-tel" placeholder="6XX XXX XXX"></div>
+      </div>
+      <div id="seccion-producto" class="field-full" style="display:none">
+        <label class="field-label">Descripción del producto</label>
+        <input type="text" id="input-producto" placeholder="Ej: Planta cactus, Globo corazón, Cesta regalo...">
+      </div>
+
+      <div class="field-full">
+        <label class="field-label" id="pago-label">Método de pago</label>
+        <div style="display:flex;gap:8px;margin-bottom:4px">
+          <button type="button" id="pago-tpv" onclick="setPago('tpv')" style="flex:1;padding:7px 12px;border-radius:8px;border:2px solid #00bcd4;background:#0a2a2e;color:#e0f7fa;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px"><span style="font-size:28px;line-height:1">💳</span> TPV</button>
+          <button type="button" id="pago-efectivo" onclick="setPago('efectivo')" style="flex:1;padding:7px 12px;border-radius:8px;border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px"><span style="font-size:28px;line-height:1">💰</span> Cash</button>
+        </div>
+      </div>
+      <div class="field-full"><label class="field-label" style="color:#ffffff;font-weight:600;font-size:16px">Precio venta (€)</label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"><div id="precio-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
+      <div class="field-full">
+        <label class="field-label" style="color:#ffffff;font-weight:600">¿Cómo nos conoció?</label>
+        <select id="input-canal">
+          <option value="">— no preguntado —</option>
+          <option>Instagram</option><option>Google</option><option>Pasó por la puerta</option>
+          <option>Recomendación</option><option>WhatsApp o Telegram</option><option>Otro</option>
+        </select>
+      </div>
+      <button type="button" id="detalles-toggle" class="ramo-toggle" onclick="toggleDetalles()"><span>➕ Más info <span style="font-size:14px;color:var(--text-muted)">(ramo, barrio, cumpleaños, ocasión, notas…)</span></span><span class="chev">▾</span></button>
+      <div id="detalles-panel" style="display:none">
+      <div id="seccion-ramo" class="field-full">
+        <label class="field-label">Ramo</label>
+        <button type="button" id="ramo-toggle" class="ramo-toggle" onclick="toggleRamos()">
+          <span>🌸 Ver ramos <span id="ramo-sel-badge" class="ramo-sel-badge" style="display:none"></span></span><span class="chev">▾</span>
+        </button>
+        <div id="ramo-panel" style="display:none">
+        <div class="ramo-seccion-tabs">
+          <button class="rst active" onclick="filtrarSec(null,this)">Todos</button>
+          <button class="rst" onclick="filtrarSec('Canciones',this)">Canciones</button>
+          <button class="rst" onclick="filtrarSec('Lírica',this)">Lírica</button>
+          <button class="rst" onclick="filtrarSec('Alma Eslava',this)">Eslava</button>
+          <button class="rst" onclick="filtrarSec('Estaciones',this)">Estaciones</button>
+          <button class="rst" onclick="filtrarSec('Hoy',this)">Hoy</button>
+          <button class="rst" onclick="filtrarSec('Literatura',this)">Literatura</button>
+        </div>
+        <div class="ramo-grid" id="ramo-grid"></div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label class="field-label">Barrio</label>
+          <div class="suggest-wrap">
+            <input type="text" id="input-barrio" placeholder="Pau 5, San Juan..." autocomplete="off" oninput="buscarBarrio(this.value)">
+            <div class="suggest-list" id="barrio-box"></div>
+          </div>
+        </div>
+        <div><label class="field-label">Cantidad</label><input type="number" id="input-cantidad" placeholder="1" min="1" value="1"></div>
+      </div>
+      <div class="field-row">
+        <div><label class="field-label">Cumpleaños (opcional)</label><input type="date" id="input-cumple"></div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:9px"><span style="font-size:12px;color:var(--text-muted)">Para felicitarle 🎂</span></div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label class="field-label">Ocasión</label>
+          <select id="input-ocasion">
+            <option value="">— elegir —</option>
+            <option>Cumpleaños</option><option>Aniversario</option><option>Boda</option>
+            <option>San Valentín</option><option>Día de la Madre</option><option>Duelo</option>
+            <option>Sin ocasión</option><option>Otro</option>
+          </select>
+        </div>
+        <div><label class="field-label">Fecha</label><input type="date" id="input-fecha"></div>
+      </div>
+      <div class="field-full">
+        <label class="field-label">Notas</label>
+        <textarea id="input-notas" placeholder="Ama las peonías, pide por WhatsApp..."></textarea>
+      </div>
+      </div>
+      <button class="btn-primary" onclick="guardarVenta()">Guardar venta</button>
+    </div>
+  </div>
+
+  <!-- CLIENTES -->
+  <div id="tab-clientes" class="section">
+    <div class="stat-grid" id="stats-row">
+      <div class="stat"><div class="stat-num" id="stat-clientes">0</div><div class="stat-lbl">Clientes</div></div>
+      <div class="stat"><div class="stat-num" id="stat-ventas">0</div><div class="stat-lbl">Ventas</div></div>
+      <div class="stat"><div class="stat-num" id="stat-total">0€</div><div class="stat-lbl">Facturado</div></div>
+    </div>
+    <div class="filtros">
+      <input type="text" id="filtro-nombre" placeholder="Buscar cliente..." oninput="renderClientes()">
+      <input type="text" id="filtro-barrio-c" placeholder="Barrio..." oninput="renderClientes()">
+      <button onclick="exportarExcel()" style="background:var(--rosa);color:white;border:none;padding:8px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif">📥 Exportar</button>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Cliente</th><th>Teléfono</th><th>Barrio</th><th>Compras</th><th>Último ramo</th><th>Cumpleaños</th><th></th></tr></thead>
+          <tbody id="tabla-clientes"><tr><td colspan="7" class="empty">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENTAS -->
+  <div id="tab-ventas" class="section">
+    <div class="card" id="gift-resumen" style="padding:14px 16px;font-size:14px;line-height:1.6"><span data-gift-ic></span> Gift Cards: cargando…</div>
+    <div class="filtros">
+      <input type="text" id="filtro-ramo" placeholder="Buscar..." oninput="renderVentas()">
+      <select id="filtro-ocasion-v" onchange="renderVentas()">
+        <option value="">Todas las ocasiones</option>
+        <option>Cumpleaños</option><option>Aniversario</option><option>Boda</option>
+        <option>San Valentín</option><option>Día de la Madre</option><option>Duelo</option>
+        <option>Sin ocasión</option><option>Otro</option>
+      </select>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Cliente</th><th>Tipo</th><th>Ramo / Producto</th><th>Precio</th><th>Cant.</th><th>Ocasión</th></tr></thead>
+          <tbody id="tabla-ventas"><tr><td colspan="8" class="empty">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAFICOS -->
+  <div id="tab-graficos" class="section">
+    <div class="card">
+      <div class="card-title">Ventas por mes</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
+        <button onclick="cambiarAnio(-1)" style="background:transparent;border:1px solid var(--border);padding:5px 11px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif">←</button>
+        <span id="anio-label" style="font-size:15px;font-weight:500;min-width:55px;text-align:center">2026</span>
+        <button onclick="cambiarAnio(1)" style="background:transparent;border:1px solid var(--border);padding:5px 11px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif">→</button>
+      </div>
+      <div id="grafico-barras" style="display:flex;align-items:flex-end;gap:3px;height:160px;position:relative;padding-bottom:26px"></div>
+      <div style="margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#ffffff" id="stat-mes-mejor">—</div><div style="font-size:12px;color:var(--text-muted)">Mejor mes</div></div>
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#ffffff" id="stat-anio-ventas">0</div><div style="font-size:12px;color:var(--text-muted)">Ventas</div></div>
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#ffffff" id="stat-anio-total">0€</div><div style="font-size:12px;color:var(--text-muted)">Facturado</div></div>
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#66bb6a" id="stat-margen">0€</div><div style="font-size:12px;color:var(--text-muted)">Margen</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Flores más usadas</div>
+      <div id="top-flores"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Ramos más vendidos</div>
+      <div id="top-ramos"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Días clave del año</div>
+      <div id="dias-clave"></div>
+    </div>
+  </div>
+
+  <!-- TARJETAS GIFT CARD -->
+  <div id="tab-tarjetas" class="section">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><div class="card-title" style="margin:0">Gift Stock</div><div id="tarjetas-resumen" style="font-size:13px;color:var(--text-muted);margin-top:4px">Cargando…</div></div>
+      <button onclick="descargarParaImprenta()" style="background:var(--rosa);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif">📄 Descargar para imprenta</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <input type="text" id="tarjetas-buscar" placeholder="Escribí el código, ej: EF30-ABC123" autocomplete="off" oninput="buscarTarjeta(this.value)" style="width:100%">
+      <div id="tarjetas-encontrada" style="margin-top:12px"></div>
+    </div>
+    <div id="tarjetas-grid" class="tarjetas-grid"></div>
+  </div>
+
+  <!-- COMPRAS MAYORISTA -->
+  <div id="tab-compras" class="section">
+    <div class="card">
+      <div class="card-title">Nueva compra al mayorista</div>
+      <div class="field-row">
+        <div>
+          <label class="field-label">Mayorista</label>
+          <input type="text" id="comp-mayorista" placeholder="Nombre del mayorista...">
+        </div>
+        <div>
+          <label class="field-label">Fecha</label>
+          <input type="date" id="comp-fecha">
+        </div>
+      </div>
+      <div class="field-full">
+        <label class="field-label">Flores compradas</label>
+        <div class="flores-selector">
+          <div class="flores-lista" id="comp-flores-lista"></div>
+          <div class="flores-add">
+            <select id="comp-flor-select"><option value="">— elegir flor —</option></select>
+            <input type="number" id="comp-flor-cant" placeholder="Cant." min="1" value="1" style="width:70px">
+            <button onclick="agregarFlorCompra()">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div><label class="field-label">Total pagado (€)</label><input type="number" id="comp-total" placeholder="150" min="0"></div>
+        <div><label class="field-label">Notas</label><input type="text" id="comp-notas" placeholder="Opcional..."></div>
+      </div>
+      <button class="btn-primary" onclick="guardarCompra()">Guardar compra</button>
+    </div>
+    <div class="card" style="padding:0">
+      <div style="padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--rosa-dark)">Historial de compras</div>
+        <select id="comp-filtro-anio" onchange="renderCompras()" style="width:auto;font-size:12px;padding:4px 8px"></select>
+      </div>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Mayorista</th><th>Flores</th><th>Total</th><th>Notas</th></tr></thead>
+          <tbody id="tabla-compras"><tr><td colspan="5" class="empty">Sin compras registradas</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" id="resumen-flores-card">
+      <div class="card-title">Resumen de flores compradas este año</div>
+      <div id="resumen-flores"></div>
+    </div>
+  </div>
+
+
+</div>
+
+<!-- MODAL CONTRASEÑA -->
+<div class="modal-overlay" id="modal-pass">
+  <div class="modal">
+    <div class="modal-title">Cambiar contraseña</div>
+    <div class="field-full"><label class="field-label">Nueva contraseña</label><input type="password" id="new-pass" placeholder="Mínimo 6 caracteres"></div>
+    <div class="field-full"><label class="field-label">Repetir</label><input type="password" id="new-pass2" placeholder="Repetí la contraseña"></div>
+    <div class="modal-error" id="pass-error"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-primary" style="margin-top:0" onclick="cambiarPass()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GIFT CARD -->
+<div class="modal-overlay" id="modal-gift">
+  <div class="modal" id="gift-body"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://nepwcqqihgarwxtopfpc.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lcHdjcXFpaGdhcnd4dG9wZnBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNDczNDUsImV4cCI6MjA5NTkyMzM0NX0.pvak9bJ52ORP33B7tQ61WA8rszJGtx-6-BhDKi2fzvc';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const REVIEW_LINK = 'https://search.google.com/local/writereview?placeid=0xd6239c7647a0727:0xf56347d6418fa2b4';
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const DIAS_CLAVE = [
+  {nombre:'San Valentín',fecha:'02-14'},{nombre:'Día de la Madre',fecha:'05-04'},
+  {nombre:'Día del Padre',fecha:'03-19'},{nombre:'Día de Todos los Santos',fecha:'11-01'},
+  {nombre:'Navidad',fecha:'12-25'},{nombre:'Año Nuevo',fecha:'01-01'},
+];
+
+const FLORES_DEFAULT = ['Rosa roja','Rosa blanca','Rosa rosa','Rosa amarilla','Rosa naranja','Peonía rosa','Peonía blanca','Peonía coral','Hortensia','Tulipán','Girasol','Lavanda','Gypsophila','Lisianthus blanco','Lisianthus lila','Ranúnculo','Dalia','Clavel rojo','Clavel blanco','Orquídea blanca','Orquídea lila','Gardenia','Iris','Delphinium','Anemona blanca','Anemona roja','Mimosa','Eucalipto','Helecho','Alstroemeria','Lilium','Margarita','Agapanto','Protea','Astilbe'];
+const REG_DEFAULT = ['Globo','Maceta','Florero','Peluche','Conejo','Vela','Cesta','Lazo','Caja regalo','Tarjeta'];
+
+let currentUser = null;
+let currentRol = null;
+let selectedRamo = null;
+let seccionActiva = null;
+let ventasCache = [];
+let clientesCache = {};
+let anioActual = new Date().getFullYear();
+let floresVenta = []; // [{nombre, cantidad}]
+let floresConfig = [];
+let regConfig = [];
+
+// Load config from localStorage
+function loadConfig() {
+  const fc = localStorage.getItem('ef_flores');
+  floresConfig = fc ? JSON.parse(fc) : [...FLORES_DEFAULT];
+  const rc = localStorage.getItem('ef_regaleria');
+  regConfig = rc ? JSON.parse(rc) : [...REG_DEFAULT];
+  renderFlorSelect();
+}
+
+function saveConfig() {
+  localStorage.setItem('ef_flores', JSON.stringify(floresConfig));
+  localStorage.setItem('ef_regaleria', JSON.stringify(regConfig));
+}
+
+function renderFlorSelect() {
+  const sel = document.getElementById('flor-select');
+  const all = [...floresConfig, ...regConfig].sort();
+  sel.innerHTML = '<option value="">— elegir flor o producto —</option>' + all.map(f => `<option value="${f}">${f}</option>`).join('');
+}
+
+function agregarFlor() {
+  const sel = document.getElementById('flor-select');
+  const cant = parseInt(document.getElementById('flor-cantidad').value) || 1;
+  if (!sel.value) return;
+  const existing = floresVenta.find(f => f.nombre === sel.value);
+  if (existing) { existing.cantidad += cant; }
+  else { floresVenta.push({nombre: sel.value, cantidad: cant}); }
+  sel.value = '';
+  document.getElementById('flor-cantidad').value = '1';
+  renderFloresVenta();
+}
+
+function quitarFlor(nombre) {
+  floresVenta = floresVenta.filter(f => f.nombre !== nombre);
+  renderFloresVenta();
+}
+
+function renderFloresVenta() {
+  document.getElementById('flores-lista').innerHTML = floresVenta.map(f =>
+    `<div class="flor-tag">${f.cantidad}× ${f.nombre}<button onclick="quitarFlor('${f.nombre.replace(/'/g,"\\'")}')">×</button></div>`
+  ).join('') || '<span style="font-size:12px;color:var(--text-muted)">Sin flores agregadas aún</span>';
+}
+
+function renderConfigLists() {
+  document.getElementById('lista-flores-config').innerHTML = floresConfig.map((f,i) =>
+    `<div class="config-item"><span>${f}</span><button class="del-btn" onclick="eliminarFlor(${i})">🗑</button></div>`
+  ).join('') || '<div class="empty">Sin flores</div>';
+  document.getElementById('lista-regaleria-config').innerHTML = regConfig.map((r,i) =>
+    `<div class="config-item"><span>${r}</span><button class="del-btn" onclick="eliminarReg(${i})">🗑</button></div>`
+  ).join('') || '<div class="empty">Sin productos</div>';
+}
+
+function agregarFlorConfig() {
+  const val = document.getElementById('nueva-flor').value.trim();
+  if (!val || floresConfig.includes(val)) return;
+  floresConfig.push(val);
+  saveConfig(); renderFlorSelect(); renderConfigLists();
+  document.getElementById('nueva-flor').value = '';
+  showToast('✓ Flor agregada');
+}
+
+function eliminarFlor(i) {
+  floresConfig.splice(i, 1);
+  saveConfig(); renderFlorSelect(); renderConfigLists();
+}
+
+function agregarRegConfig() {
+  const val = document.getElementById('nueva-regaleria').value.trim();
+  if (!val || regConfig.includes(val)) return;
+  regConfig.push(val);
+  saveConfig(); renderFlorSelect(); renderConfigLists();
+  document.getElementById('nueva-regaleria').value = '';
+  showToast('✓ Producto agregado');
+}
+
+function eliminarReg(i) {
+  regConfig.splice(i, 1);
+  saveConfig(); renderFlorSelect(); renderConfigLists();
+}
+
+const RAMOS = [
+  {nombre:'Soplando en el Viento',seccion:'Canciones',paleta:'Blancos, lilas, azules'},
+  {nombre:'Un Beso y una Flor',seccion:'Canciones',paleta:'Rojos suaves, rosas, crema'},
+  {nombre:'Libre',seccion:'Canciones',paleta:'Azules, blancos, verde'},
+  {nombre:'La Vie en Rose',seccion:'Canciones',paleta:'Rosas empolvados, nude, malva'},
+  {nombre:'Hijo de la Luna',seccion:'Canciones',paleta:'Blancos plateados, azul noche'},
+  {nombre:'Gracias a la Vida',seccion:'Canciones',paleta:'Multicolor, alegre'},
+  {nombre:'Dos Gardenias',seccion:'Canciones',paleta:'Blancos cremosos, verde oscuro'},
+  {nombre:'Strawberry Fields',seccion:'Canciones',paleta:'Rojos suaves, verdes, tierra'},
+  {nombre:'Wildflowers',seccion:'Canciones',paleta:'Silvestres, todos los colores'},
+  {nombre:'Lemon Tree',seccion:'Canciones',paleta:'Amarillos, verdes, blanco'},
+  {nombre:'Mediterráneo',seccion:'Canciones',paleta:'Azules, blancos, terracota'},
+  {nombre:'La Flor de la Canela',seccion:'Canciones',paleta:'Canelas, dorados, cremas'},
+  {nombre:'La Flor que me Lanzaste',seccion:'Canciones',paleta:'Rojos, naranjas, amarillo'},
+  {nombre:'La Bohème',seccion:'Lírica',paleta:'Rojos, burdeos, negro'},
+  {nombre:'Mimì',seccion:'Lírica',paleta:'Blancos, rosas suaves, azul'},
+  {nombre:'Mariposa',seccion:'Lírica',paleta:'Blancos, rosas japoneses'},
+  {nombre:'Carmen',seccion:'Lírica',paleta:'Rojos intensos, negro, amarillo'},
+  {nombre:'Rosa de Plata',seccion:'Lírica',paleta:'Plateados, blancos, rosa pálido'},
+  {nombre:'Violetta',seccion:'Lírica',paleta:'Violetas, malvas, borgoña'},
+  {nombre:'Nessun Dorma',seccion:'Lírica',paleta:'Azules noche, dorado, blanco'},
+  {nombre:'Lakmé',seccion:'Lírica',paleta:'Blancos exóticos, verdes tropicales'},
+  {nombre:'Noche Blanca',seccion:'Alma Eslava',paleta:'Blancos, cremas, plateado'},
+  {nombre:'Pasaron las Grullas',seccion:'Alma Eslava',paleta:'Grises, blancos, azul cielo'},
+  {nombre:'Nieve de Mayo',seccion:'Alma Eslava',paleta:'Blancos, verde fresco, lila'},
+  {nombre:'Estepa',seccion:'Alma Eslava',paleta:'Ocres, amarillos, verdes oliva'},
+  {nombre:'Antes del Alba',seccion:'Alma Eslava',paleta:'Cian, malva, rosa pálido'},
+  {nombre:'Último Verano',seccion:'Estaciones',paleta:'Naranjas, amarillos, burdeos'},
+  {nombre:'Lo que Quedó del Verano',seccion:'Estaciones',paleta:'Burdeos, rosa viejo, ocre'},
+  {nombre:'Golden Hour',seccion:'Estaciones',paleta:'Dorados, melocotón, naranja'},
+  {nombre:'Primera Deshielo',seccion:'Estaciones',paleta:'Verdes tiernos, blancos'},
+  {nombre:'Campo de Girasoles',seccion:'Estaciones',paleta:'Amarillos intensos, verdes'},
+  {nombre:'Midsommar',seccion:'Estaciones',paleta:'Blancos, amarillos paja'},
+  {nombre:'Euphoria',seccion:'Hoy',paleta:'Púrpuras, azules eléctrico'},
+  {nombre:'Cottagecore',seccion:'Hoy',paleta:'Silvestres, sin orden'},
+  {nombre:'No Filter',seccion:'Hoy',paleta:'Colores puros, vibrantes'},
+  {nombre:'Vintage Filter',seccion:'Hoy',paleta:'Tonos desaturados, rosa viejo'},
+  {nombre:'Stardew',seccion:'Hoy',paleta:'Silvestres, de temporada'},
+  {nombre:'Aerith',seccion:'Hoy',paleta:'Rosas vibrantes, blancos, verde'},
+  {nombre:'Succession',seccion:'Hoy',paleta:'Verde botella, blanco frío'},
+  {nombre:'El Jardín de los Cerezos',seccion:'Literatura',paleta:'Blancos, rosas suaves, rama'},
+  {nombre:'La Dama de las Camelias',seccion:'Literatura',paleta:'Rojos profundos, blancos'},
+  {nombre:'El Principito',seccion:'Literatura',paleta:'Rojo único, verde, amarillo'},
+  {nombre:'El Gran Gatsby',seccion:'Literatura',paleta:'Blancos, dorados, esmeralda'},
+  {nombre:'Ana Karenina',seccion:'Literatura',paleta:'Rojos, burdeos, negro, dorado'},
+  {nombre:'El Jardín Secreto',seccion:'Literatura',paleta:'Rosas antiguos, lilas, musgo'},
+];
+
+const BARRIOS = ['Pau 1','Pau 2','Pau 3','Pau 4','Pau 5','Pau 6','San Juan Playa','San Juan Centro','San Juan Pueblo','Benimagrell','Fabraquer','Ansaldo','El Campello','Albufereta','Vistahermosa','El Palmeral','Bonalba','Centro','Ensanche','Benalúa','Carolinas Altas','Carolinas Bajas','Virgen del Remedio','Juan XXIII','San Blas','Babel','Florida Alta','Florida Baja','El Garbinet','Nou Alacant','San Gabriel','Cabo de las Huertas','Gran Vía','Playa de San Juan'];
+
+async function loginUser() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value;
+  document.getElementById('login-error').style.display = 'none';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error) { document.getElementById('login-error').style.display = 'block'; return; }
+  currentUser = data.user;
+  await loadUserRole();
+  showApp();
+}
+
+function togglePass() {
+  const inp = document.getElementById('login-password');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+async function loadUserRole() {
+  const { data } = await sb.from('usuarios').select('rol').eq('email', currentUser.email).maybeSingle();
+  currentRol = (data && data.rol) ? data.rol : 'empleado';
+}
+
+async function logoutUser() {
+  await sb.auth.signOut();
+  currentUser = null; currentRol = null;
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('user-badge').textContent = currentRol === 'duena' ? '👑 Dueños' : '🌸 Empleado';
+  if (currentRol !== 'duena') {
+    ['btn-clientes','btn-ventas','btn-graficos','btn-compras','btn-tarjetas'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display = 'none'; });
+    document.getElementById('stats-row').style.display = 'none';
+  }
+  document.getElementById('input-fecha').value = new Date().toISOString().split('T')[0];
+  try { loadConfig(); } catch(e) { console.warn('loadConfig error', e); }
+  try { renderRamos(null); } catch(e) { console.warn('renderRamos error', e); }
+  try { renderFloresVenta(); } catch(e) { console.warn('renderFloresVenta error', e); }
+  try { renderFlorSelectCompra(); } catch(e) { console.warn('renderFlorSelectCompra error', e); }
+  try { document.getElementById('comp-fecha').value = new Date().toISOString().split('T')[0]; } catch(e) {}
+  cargarVentas();
+  cargarCompras();
+  cargarPresetsPrecio();
+  if (currentRol === 'duena') cargarGiftResumen();
+  if (GIFT_URL && !giftUrlAbierta) { giftUrlAbierta = true; consultarGift(GIFT_URL); }
+}
+
+async function cargarVentas() {
+  const { data } = await sb.from('ventas').select('*').order('created_at', { ascending: false });
+  ventasCache = data || [];
+  clientesCache = {};
+  for (const v of ventasCache) {
+    if (!clientesCache[v.nombre]) clientesCache[v.nombre] = { tel: '', barrio: '', compras: 0, ultimoRamo: '', cumple: '' };
+    clientesCache[v.nombre].tel = v.telefono || clientesCache[v.nombre].tel;
+    clientesCache[v.nombre].barrio = v.barrio || clientesCache[v.nombre].barrio;
+    clientesCache[v.nombre].cumple = v.cumple || clientesCache[v.nombre].cumple;
+    clientesCache[v.nombre].compras++;
+    if (!clientesCache[v.nombre].ultimoRamo) clientesCache[v.nombre].ultimoRamo = v.ramo;
+  }
+  updateStats();
+  checkCumpleanos();
+  renderVentas();
+  renderClientes();
+}
+
+function updateStats() {
+  if (currentRol !== 'duena') return;
+  document.getElementById('stat-clientes').textContent = Object.keys(clientesCache).length;
+  document.getElementById('stat-ventas').textContent = ventasCache.length;
+  document.getElementById('stat-total').textContent = ventasCache.reduce((s,v) => s+(v.precio||0)*(v.cantidad||1), 0) + '€';
+}
+
+function checkCumpleanos() {
+  const hoy = new Date();
+  const alertas = [];
+  Object.entries(clientesCache).forEach(([nombre, c]) => {
+    if (!c.cumple) return;
+    const [, mes, dia] = c.cumple.split('-').map(Number);
+    const cumpleEsteAnio = new Date(hoy.getFullYear(), mes-1, dia);
+    const diffDias = Math.ceil((cumpleEsteAnio - hoy) / (1000*60*60*24));
+    if (diffDias === 0) alertas.push(`🎂 <strong>Hoy cumple años ${nombre}</strong> — ¡mandále la felicitación!<button onclick="felicitar('${nombre.replace(/'/g,"\\'")}')" style="margin-left:6px;background:#25D366;color:white;border:none;padding:2px 8px;border-radius:6px;font-size:11px;cursor:pointer">💬 Felicitar</button>`);
+    else if (diffDias === 2) alertas.push(`🎂 En 2 días cumple años <strong>${nombre}</strong> — ¿le preparás algo especial?<button onclick="felicitar('${nombre.replace(/'/g,"\\'")}')" style="margin-left:6px;background:#25D366;color:white;border:none;padding:2px 8px;border-radius:6px;font-size:11px;cursor:pointer">💬 Felicitar</button>`);
+  });
+  const banner = document.getElementById('alertas-cumple');
+  if (alertas.length) { banner.innerHTML = alertas.join(' &nbsp;|&nbsp; '); banner.style.display = 'block'; }
+  else banner.style.display = 'none';
+}
+
+function renderRamos(sec) {
+  const lista = sec ? RAMOS.filter(r => r.seccion === sec) : RAMOS;
+  document.getElementById('ramo-grid').innerHTML = lista.map(r => `
+    <div style="position:relative">
+      <button class="ramo-btn${selectedRamo === r.nombre ? ' selected' : ''}" onclick="selectRamo('${r.nombre.replace(/'/g,"\\'")}')">
+        <span class="rn">${r.nombre}</span><span class="rp">${r.paleta}</span>
+      </button>
+      <button onclick="copiarCaption('${r.nombre.replace(/'/g,"\\'")}','${r.paleta.replace(/'/g,"\\'")}') " title="Caption Instagram" style="position:absolute;top:5px;right:5px;background:transparent;border:none;cursor:pointer;font-size:12px">📸</button>
+    </div>`).join('');
+}
+
+function selectRamo(nombre) {
+  selectedRamo = nombre;
+  const b = document.getElementById('ramo-sel-badge');
+  b.textContent = nombre; b.style.display = 'inline-block';
+  renderRamos(seccionActiva);
+  toggleRamos(false);
+}
+
+function toggleRamos(abrir) {
+  const panel = document.getElementById('ramo-panel');
+  if (abrir === undefined) abrir = panel.style.display === 'none';
+  panel.style.display = abrir ? 'block' : 'none';
+  document.getElementById('ramo-toggle').classList.toggle('open', abrir);
+}
+
+function toggleDetalles(abrir) {
+  const panel = document.getElementById('detalles-panel');
+  if (abrir === undefined) abrir = panel.style.display === 'none';
+  panel.style.display = abrir ? 'block' : 'none';
+  document.getElementById('detalles-toggle').classList.toggle('open', abrir);
+}
+
+function filtrarSec(sec, btn) {
+  seccionActiva = sec;
+  document.querySelectorAll('.rst').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRamos(sec);
+}
+
+function buscarCliente(val) {
+  const box = document.getElementById('suggest-box');
+  if (!val || val.length < 2) { box.style.display = 'none'; return; }
+  const matches = Object.keys(clientesCache).filter(n => norm(n).includes(norm(val))).slice(0,6);
+  if (!matches.length) { box.style.display = 'none'; return; }
+  box.innerHTML = matches.map(n => {
+    const freq = clientesCache[n].compras >= 3 ? ' ⭐' : '';
+    return `<div class="suggest-item" onclick="elegirCliente('${n.replace(/'/g,"\\'")}')">${n}${freq}</div>`;
+  }).join('');
+  box.style.display = 'block';
+}
+
+function elegirCliente(nombre) {
+  document.getElementById('input-cliente').value = nombre;
+  document.getElementById('suggest-box').style.display = 'none';
+  const c = clientesCache[nombre];
+  if (c) {
+    if (c.tel) document.getElementById('input-tel').value = c.tel;
+    if (c.barrio) document.getElementById('input-barrio').value = c.barrio;
+    if (c.cumple) document.getElementById('input-cumple').value = c.cumple;
+  }
+}
+
+function buscarBarrio(val) {
+  const box = document.getElementById('barrio-box');
+  if (!val || val.length < 2) { box.style.display = 'none'; return; }
+  const matches = BARRIOS.filter(b => b.toLowerCase().includes(val.toLowerCase())).slice(0,6);
+  if (!matches.length) { box.style.display = 'none'; return; }
+  box.innerHTML = matches.map(b => `<div class="suggest-item" onclick="elegirBarrio('${b}')">${b}</div>`).join('');
+  box.style.display = 'block';
+}
+
+function elegirBarrio(b) {
+  document.getElementById('input-barrio').value = b;
+  document.getElementById('barrio-box').style.display = 'none';
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.suggest-wrap')) {
+    document.getElementById('suggest-box').style.display = 'none';
+    document.getElementById('barrio-box').style.display = 'none';
+  }
+});
+
+async function guardarVenta() {
+  const nombre = document.getElementById('input-cliente').value.trim();
+  const telefono = document.getElementById('input-tel').value.trim();
+  const barrio = document.getElementById('input-barrio').value.trim();
+  const cumple = document.getElementById('input-cumple').value;
+  const precio = document.getElementById('input-precio').value;
+  const cantidad = document.getElementById('input-cantidad').value || 1;
+  const ocasion = document.getElementById('input-ocasion').value;
+  const canal = document.getElementById('input-canal').value;
+  const fecha = document.getElementById('input-fecha').value;
+  const notas = document.getElementById('input-notas').value.trim();
+  const producto = document.getElementById('input-producto').value.trim();
+  if (!nombre) { showToast('Falta el nombre del cliente'); return; }
+  if ((tipoVenta === 'planta' || tipoVenta === 'regaleria') && !producto) { showToast('Describí el producto'); return; }
+  const venta = {
+    nombre, telefono, barrio, cumple: cumple||null, tipo: tipoVenta,
+    ramo: selectedRamo || null, producto: producto || null,
+    precio: precio ? parseFloat(precio) : null,
+    pago_metodo: pagoMetodo,
+    cantidad: parseInt(cantidad)||1,
+    ocasion, canal: canal || null, fecha: fecha||new Date().toISOString().split('T')[0], notas
+  };
+  const canje = giftCanje;
+  let error;
+  if (canje) {
+    if (venta.precio == null) venta.precio = canje.importe;
+    const dif = Math.max(0, venta.precio - canje.importe);
+    venta.pago_metodo = dif > 0 ? 'giftcard+' + pagoMetodo : 'giftcard';
+    venta.notas = [notas, `Gift Card ${canje.importe} € (${canje.codigo})` + (dif > 0 ? ` + ${dif} € ${pagoMetodo === 'tpv' ? 'TPV' : 'Cash'}` : '')].filter(Boolean).join(' · ');
+    ({ error } = await sb.rpc('gift_canjear', { p_codigo: canje.codigo, p_venta: venta }));
+  } else {
+    ({ error } = await sb.from('ventas').insert([venta]));
+  }
+  if (error) { showToast('Error: ' + error.message); return; }
+  if (canje) { cancelarCanje(); limpiarGiftURL(); if (currentRol === 'duena') cargarGiftResumen(); }
+  ['input-cliente','input-tel','input-barrio','input-precio','input-notas','input-cumple','input-producto'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('input-ocasion').value = '';
+  document.getElementById('input-canal').value = '';
+  document.getElementById('input-cantidad').value = '1';
+  selectedRamo = null;
+  document.getElementById('ramo-sel-badge').style.display = 'none';
+  renderRamos(seccionActiva);
+  toggleDetalles(false);
+  document.getElementById('input-fecha').value = new Date().toISOString().split('T')[0];
+  await cargarVentas();
+  if (telefono) pedirResena(nombre, telefono, true); else showToast(canje ? '✓ Gift Card canjeada' : '✓ Venta guardada');
+}
+
+function renderClientes() {
+  const fnEl = document.getElementById('filtro-nombre');
+  const fbEl = document.getElementById('filtro-barrio-c');
+  const tbody = document.getElementById('tabla-clientes');
+  if (!fnEl || !fbEl || !tbody) return;
+  const fn = norm(fnEl.value);
+  const fb = norm(fbEl.value);
+  let lista = Object.entries(clientesCache);
+  if (fn) lista = lista.filter(([n]) => norm(n).includes(fn));
+  if (fb) lista = lista.filter(([,c]) => norm(c.barrio||'').includes(fb));
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">Sin clientes aún</td></tr>'; return; }
+  tbody.innerHTML = lista.map(([n,c]) => `
+    <tr>
+      <td style="font-weight:500">${n}${c.compras>=3?' <span style="font-size:10px;background:#fff3cd;color:#856404;padding:1px 6px;border-radius:10px">⭐ Frecuente</span>':''}</td>
+      <td>${c.tel||'—'}</td><td>${c.barrio||'—'}</td>
+      <td><span class="badge badge-rosa">${c.compras} compra${c.compras>1?'s':''}</span></td>
+      <td style="font-size:12px;color:var(--text-muted)">${c.ultimoRamo||'—'}</td>
+      <td style="font-size:11px">${c.cumple?'🎂 '+formatFecha(c.cumple):'—'}</td>
+      <td style="white-space:nowrap">${c.tel?`<a href="${waLink(c.tel,'')}" target="_blank" title="Escribir por WhatsApp" style="background:#25D366;color:white;padding:4px 8px;border-radius:6px;font-size:10px;text-decoration:none;margin-right:4px">💬</a>`:''}<button onclick="pedirResena('${n.replace(/'/g,"\\'")}','${(c.tel||'').replace(/'/g,"\\'")}') " style="background:var(--rosa);color:white;border:none;padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer">⭐ Reseña</button></td>
+    </tr>`).join('');
+}
+
+function renderVentas() {
+  const frEl = document.getElementById('filtro-ramo');
+  const foEl = document.getElementById('filtro-ocasion-v');
+  const tbody = document.getElementById('tabla-ventas');
+  if (!frEl || !foEl || !tbody) return;
+  const fr = norm(frEl.value);
+  const fo = foEl.value;
+  let lista = [...ventasCache];
+  if (fr) lista = lista.filter(v => norm(v.ramo||'').includes(fr) || norm(v.nombre||'').includes(fr));
+  if (fo) lista = lista.filter(v => v.ocasion===fo);
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty">Sin ventas</td></tr>'; return; }
+  tbody.innerHTML = lista.map(v => {
+    let flores = '—';
+    if (v.flores) {
+      try { flores = JSON.parse(v.flores).map(f => `${f.cantidad}× ${f.nombre}`).join(', '); } catch(e){}
+    }
+    const tipoEmoji = {ramo:'🌸',box:'📦',planta:'🪴',regaleria:'💝',eventos:'✨'}[v.tipo||'ramo']||'🌸';
+    const pm = v.pago_metodo || 'tpv';
+    const pagoEmoji = (pm.startsWith('giftcard') ? ICONO_GIFT : '') + (pm.endsWith('efectivo') ? '🟠' : (pm === 'giftcard' ? '' : '💳'));
+    const nombreProducto = v.ramo || v.producto || '—';
+    return `<tr>
+      <td style="white-space:nowrap">${formatFecha(v.fecha)}</td>
+      <td style="font-weight:500">${v.nombre}</td>
+      <td style="font-size:13px">${tipoEmoji}</td>
+      <td><span class="badge badge-rosa">${nombreProducto}</span></td>
+      <td>${v.precio!=null?v.precio+'€':'—'} ${pagoEmoji}</td>
+      <td>${v.cantidad||1}</td>
+      <td style="font-size:11px">${v.ocasion||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function cambiarAnio(delta) {
+  anioActual += delta;
+  document.getElementById('anio-label').textContent = anioActual;
+  renderGraficos();
+}
+
+function renderGraficos() {
+  const va = ventasCache.filter(v => v.fecha && v.fecha.startsWith(anioActual));
+  const porMes = Array(12).fill(0).map((_,i) => ({
+    ventas: va.filter(v => parseInt(v.fecha.split('-')[1])===i+1).length,
+    total: va.filter(v => parseInt(v.fecha.split('-')[1])===i+1).reduce((s,v) => s+(v.precio||0)*(v.cantidad||1),0)
+  }));
+  const maxV = Math.max(...porMes.map(m => m.ventas), 1);
+  document.getElementById('grafico-barras').innerHTML = porMes.map((m,i) => `
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+      <div style="font-size:9px;color:var(--text-muted)">${m.ventas||''}</div>
+      <div style="width:100%;background:${m.ventas>0?'var(--rosa)':'var(--border)'};border-radius:4px 4px 0 0;height:${Math.max(m.ventas/maxV*120,m.ventas>0?3:0)}px"></div>
+      <div style="font-size:9px;color:var(--text-muted);position:absolute;bottom:4px">${MESES[i]}</div>
+    </div>`).join('');
+  const totalFact = va.reduce((s,v)=>s+(v.precio||0)*(v.cantidad||1),0);
+  const totalCosto = va.reduce((s,v)=>s+(v.costo||0)*(v.cantidad||1),0);
+  const mejorIdx = porMes.indexOf(porMes.reduce((a,b)=>a.ventas>b.ventas?a:b));
+  document.getElementById('stat-anio-ventas').textContent = va.length;
+  document.getElementById('stat-anio-total').textContent = totalFact+'€';
+  document.getElementById('stat-margen').textContent = (totalFact-totalCosto)+'€';
+  document.getElementById('stat-mes-mejor').textContent = va.length>0 ? MESES[mejorIdx] : '—';
+
+  // Top flores
+  const florCount = {};
+  va.forEach(v => {
+    if (v.flores) {
+      try {
+        JSON.parse(v.flores).forEach(f => { florCount[f.nombre] = (florCount[f.nombre]||0) + f.cantidad*(v.cantidad||1); });
+      } catch(e){}
+    }
+  });
+  const topFlores = Object.entries(florCount).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxF = topFlores[0]?.[1]||1;
+  document.getElementById('top-flores').innerHTML = topFlores.length ? topFlores.map(([n,cnt])=>`
+    <div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${n}</span><span style="color:var(--text-muted)">${cnt} unidades</span></div>
+      <div style="background:var(--border);border-radius:4px;height:5px"><div style="background:var(--rosa);border-radius:4px;height:5px;width:${cnt/maxF*100}%"></div></div>
+    </div>`).join('') : '<div class="empty">Sin datos de flores este año</div>';
+
+  // Top ramos
+  const ramoCount = {};
+  va.forEach(v=>{ if(v.ramo) ramoCount[v.ramo]=(ramoCount[v.ramo]||0)+(v.cantidad||1); });
+  const topRamos = Object.entries(ramoCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxR = topRamos[0]?.[1]||1;
+  document.getElementById('top-ramos').innerHTML = topRamos.length ? topRamos.map(([n,cnt])=>`
+    <div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${n}</span><span style="color:var(--text-muted)">${cnt} venta${cnt>1?'s':''}</span></div>
+      <div style="background:var(--border);border-radius:4px;height:5px"><div style="background:var(--rosa);border-radius:4px;height:5px;width:${cnt/maxR*100}%"></div></div>
+    </div>`).join('') : '<div class="empty">Sin ventas este año</div>';
+
+  // Dias clave
+  document.getElementById('dias-clave').innerHTML = DIAS_CLAVE.map(d=>{
+    const vd = va.filter(v=>v.fecha&&v.fecha.endsWith(d.fecha));
+    const totalD = vd.reduce((s,v)=>s+(v.precio||0)*(v.cantidad||1),0);
+    const cantD = vd.reduce((s,v)=>s+(v.cantidad||1),0);
+    return `<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:13px">${d.nombre}</span>
+      <span style="font-size:12px;color:var(--text-muted)">${cantD} ramos · ${totalD}€</span>
+    </div>`;
+  }).join('');
+}
+
+// Poner en false para no ofrecer descuento a cambio de la reseña (Google no permite incentivos)
+const OFRECER_DESCUENTO = true;
+
+// Pegar acá el enlace oficial para dejar reseña, cuando esté sacado de la ficha de Google. Mientras esté vacío, el mensaje no lleva enlace.
+const ENLACE_RESENA_GOOGLE = '';
+
+function telWa(tel) {
+  let t = (tel||'').replace(/[^\d+]/g,'');
+  if (t.startsWith('+')) return t.slice(1);
+  if (/^[6789]\d{8}$/.test(t)) return '34' + t;
+  return t;
+}
+function esRuso(tel) { const t = (tel||'').replace(/\s/g,''); return t.startsWith('+7') || t.startsWith('+380'); }
+function waLink(tel, texto) {
+  const n = telWa(tel);
+  return (n ? 'https://wa.me/' + n : 'https://wa.me/') + '?text=' + encodeURIComponent(texto);
+}
+function textoResena(nombre, tel) {
+  if (esRuso(tel)) return 'Здравствуйте, ' + nombre + ' 🌸 Спасибо, что выбрали Entreflores! Если вам понравилось, помогите нам отзывом в Google — это займёт минуту.' + (ENLACE_RESENA_GOOGLE ? ' ' + ENLACE_RESENA_GOOGLE : '') + (OFRECER_DESCUENTO ? ' В благодарность — скидка 10% на следующую покупку 💐' : ' 💐');
+  return 'Hola ' + nombre + ' 🌸 Gracias por elegirnos. Si quedaste satisfecho/a, nos ayudarías mucho con una reseña de un minuto en Google.' + (ENLACE_RESENA_GOOGLE ? ' ' + ENLACE_RESENA_GOOGLE : '') + (OFRECER_DESCUENTO ? ' Como agradecimiento por tu tiempo, te damos un 10% en tu próxima compra 💐' : ' 💐');
+}
+function textoCumple(nombre, tel) {
+  if (esRuso(tel)) return 'С днём рождения, ' + nombre + '! 🎂🌸 Желаем чудесного дня! С любовью, команда Entreflores 💐';
+  return '¡Feliz cumpleaños, ' + nombre + '! 🎂🌸 Te deseamos un día precioso. Un abrazo de todo el equipo de Entreflores 💐';
+}
+
+function pedirResena(nombre, tel, trasVenta) {
+  const link = REVIEW_LINK;
+  const texto = textoResena(nombre, tel);
+  const waUrl = waLink(tel, texto + '\n\n' + link);
+  const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(texto);
+  const overlay = document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px';
+  overlay.innerHTML=`<div style="background:#162230;border:1px solid var(--border);border-radius:16px;padding:26px;max-width:320px;width:100%;text-align:center">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--rosa-dark);margin-bottom:8px">${trasVenta ? '✓ Venta guardada' : 'Pedir reseña'}</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:18px">${trasVenta ? '¿Le pedimos una reseña a ' + nombre + '?' : '¿Por dónde le mandás a ' + nombre + '?'}${esRuso(tel) ? '<br><span style="font-size:11px">(mensaje en ruso)</span>' : ''}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a href="${waUrl}" target="_blank" style="background:#25D366;color:white;padding:11px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:500">💬 WhatsApp</a>
+      <a href="${tgUrl}" target="_blank" style="background:#0088cc;color:white;padding:11px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:500">✈️ Telegram</a>
+      <button class="btn-cancel" onclick="this.closest('[style*=fixed]').remove()">${trasVenta ? 'Ahora no' : 'Cancelar'}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setTimeout(() => overlay.remove(), 300)));
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
+}
+
+function felicitar(nombre) {
+  const c = clientesCache[nombre] || {};
+  window.open(waLink(c.tel, textoCumple(nombre, c.tel)), '_blank');
+}
+
+function copiarCaption(nombre, paleta) {
+  const caption = `🌸 ${nombre}\n\n${paleta}\n\n💐 Ramo disponible en Entreflores – Flowers & Gifts\n📍 San Juan de Alicante\n📞 640 68 15 64\n\n#entreflores #floristeria #sanjuandealicante #alicante #flores #ramos #flowers #floristeriaalicante #regalo #bouquet`;
+  navigator.clipboard.writeText(caption).then(()=>showToast('📸 Caption copiado para Instagram'));
+}
+
+function exportarExcel() {
+  const rows = [['Cliente','Teléfono','Barrio','Compras','Último ramo','Cumpleaños']];
+  Object.entries(clientesCache).forEach(([n,c])=>{
+    rows.push([n,c.tel||'',c.barrio||'',c.compras,c.ultimoRamo||'',c.cumple?formatFecha(c.cumple):'']);
+  });
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'clientes_entreflores.csv';
+  a.click();
+  showToast('✓ Exportado');
+}
+
+function abrirCambiarPass() {
+  document.getElementById('new-pass').value='';
+  document.getElementById('new-pass2').value='';
+  document.getElementById('pass-error').style.display='none';
+  document.getElementById('modal-pass').classList.add('show');
+}
+function cerrarModal() { document.getElementById('modal-pass').classList.remove('show'); }
+document.getElementById('modal-pass').addEventListener('click', e => { if (e.target.id === 'modal-pass') cerrarModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
+async function cambiarPass() {
+  const p1=document.getElementById('new-pass').value;
+  const p2=document.getElementById('new-pass2').value;
+  const err=document.getElementById('pass-error');
+  if(p1.length<6){err.textContent='Mínimo 6 caracteres';err.style.display='block';return;}
+  if(p1!==p2){err.textContent='No coinciden';err.style.display='block';return;}
+  const {error}=await sb.auth.updateUser({password:p1});
+  if(error){err.textContent='Error';err.style.display='block';return;}
+  cerrarModal(); showToast('✓ Contraseña cambiada');
+}
+
+function formatFecha(f){if(!f)return'—';const[y,m,d]=f.split('-');return d+'/'+m+'/'+y;}
+
+function showTab(tab,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if(tab==='clientes') renderClientes();
+  if(tab==='ventas') renderVentas();
+  if(tab==='graficos') renderGraficos();
+  if(tab==='compras') { renderFlorSelectCompra(); renderCompras(); renderResumenFlores(); }
+  if(tab==='tarjetas') cargarTarjetas();
+}
+
+
+let comprasCache = [];
+let comprasFlores = [];
+
+function renderFlorSelectCompra() {
+  const sel = document.getElementById('comp-flor-select');
+  if (!sel) return;
+  const all = [...floresConfig].sort();
+  sel.innerHTML = '<option value="">— elegir flor —</option>' + all.map(f => `<option value="${f}">${f}</option>`).join('');
+}
+
+function agregarFlorCompra() {
+  const sel = document.getElementById('comp-flor-select');
+  const cant = parseInt(document.getElementById('comp-flor-cant').value) || 1;
+  if (!sel.value) return;
+  const existing = comprasFlores.find(f => f.nombre === sel.value);
+  if (existing) existing.cantidad += cant;
+  else comprasFlores.push({nombre: sel.value, cantidad: cant});
+  sel.value = '';
+  document.getElementById('comp-flor-cant').value = '1';
+  renderComprasFlores();
+}
+
+function quitarFlorCompra(nombre) {
+  comprasFlores = comprasFlores.filter(f => f.nombre !== nombre);
+  renderComprasFlores();
+}
+
+function renderComprasFlores() {
+  const el = document.getElementById('comp-flores-lista');
+  if (!el) return;
+  el.innerHTML = comprasFlores.map(f =>
+    `<div class="flor-tag">${f.cantidad}× ${f.nombre}<button onclick="quitarFlorCompra('${f.nombre.replace(/'/g,"\\'")}')">×</button></div>`
+  ).join('') || '<span style="font-size:12px;color:var(--text-muted)">Sin flores agregadas aún</span>';
+}
+
+async function guardarCompra() {
+  const mayorista = document.getElementById('comp-mayorista').value.trim();
+  const fecha = document.getElementById('comp-fecha').value;
+  const total = document.getElementById('comp-total').value;
+  const notas = document.getElementById('comp-notas').value.trim();
+  if (!mayorista) { showToast('Falta el nombre del mayorista'); return; }
+  if (comprasFlores.length === 0) { showToast('Agregá al menos una flor'); return; }
+  const { error } = await sb.from('compras').insert([{
+    mayorista, fecha: fecha || new Date().toISOString().split('T')[0],
+    flores: JSON.stringify(comprasFlores),
+    total: total ? parseFloat(total) : null,
+    notas
+  }]);
+  if (error) { showToast('Error: ' + error.message); return; }
+  document.getElementById('comp-mayorista').value = '';
+  document.getElementById('comp-total').value = '';
+  document.getElementById('comp-notas').value = '';
+  comprasFlores = [];
+  renderComprasFlores();
+  await cargarCompras();
+  showToast('✓ Compra guardada');
+}
+
+async function cargarCompras() {
+  const { data } = await sb.from('compras').select('*').order('fecha', { ascending: false });
+  comprasCache = data || [];
+  renderCompras();
+  renderResumenFlores();
+}
+
+function renderCompras() {
+  const anioSel = document.getElementById('comp-filtro-anio');
+  if (!anioSel) return;
+  const anios = [...new Set(comprasCache.map(c => c.fecha?.split('-')[0]).filter(Boolean))].sort().reverse();
+  if (anios.length && !anioSel.options.length) {
+    anioSel.innerHTML = '<option value="">Todas</option>' + anios.map(a => `<option value="${a}">${a}</option>`).join('');
+  }
+  const filtAnio = anioSel.value;
+  let lista = [...comprasCache];
+  if (filtAnio) lista = lista.filter(c => c.fecha?.startsWith(filtAnio));
+  const tbody = document.getElementById('tabla-compras');
+  if (!lista.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">Sin compras registradas</td></tr>'; return; }
+  tbody.innerHTML = lista.map(c => {
+    let flores = '—';
+    if (c.flores) { try { flores = JSON.parse(c.flores).map(f => `${f.cantidad}× ${f.nombre}`).join(', '); } catch(e){} }
+    return `<tr>
+      <td style="white-space:nowrap">${formatFecha(c.fecha)}</td>
+      <td style="font-weight:500">${c.mayorista}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${flores}</td>
+      <td>${c.total!=null?c.total+'€':'—'}</td>
+      <td style="font-size:11px">${c.notas||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderResumenFlores() {
+  const anioActualStr = String(new Date().getFullYear());
+  const comprasAnio = comprasCache.filter(c => c.fecha?.startsWith(anioActualStr));
+  const florCount = {};
+  comprasAnio.forEach(c => {
+    if (c.flores) { try { JSON.parse(c.flores).forEach(f => { florCount[f.nombre] = (florCount[f.nombre]||0) + f.cantidad; }); } catch(e){} }
+  });
+  const lista = Object.entries(florCount).sort((a,b) => b[1]-a[1]);
+  const maxF = lista[0]?.[1] || 1;
+  const el = document.getElementById('resumen-flores');
+  if (!el) return;
+  el.innerHTML = lista.length ? lista.map(([n,cnt]) => `
+    <div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${n}</span><span style="color:var(--text-muted)">${cnt} unidades</span></div>
+      <div style="background:var(--border);border-radius:4px;height:5px"><div style="background:var(--rosa);border-radius:4px;height:5px;width:${cnt/maxF*100}%"></div></div>
+    </div>`).join('') : '<div class="empty">Sin compras este año</div>';
+}
+
+
+let tipoVenta = 'ramo';
+
+function setTipo(tipo) {
+  tipoVenta = tipo;
+  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('tipo-active'));
+  document.getElementById('tipo-' + tipo).classList.add('tipo-active');
+  if (tipo === 'ramo' || tipo === 'box' || tipo === 'eventos') {
+    document.getElementById('seccion-ramo').style.display = 'block';
+  } else {
+    document.getElementById('seccion-ramo').style.display = 'none';
+    selectedRamo = null;
+    document.getElementById('ramo-sel-badge').style.display = 'none';
+  }
+  if (tipo === 'planta' || tipo === 'regaleria') {
+    document.getElementById('seccion-producto').style.display = 'block';
+  } else if (tipo === 'eventos') {
+    document.getElementById('seccion-producto').style.display = 'block';
+    document.getElementById('input-producto').placeholder = 'Ej: Globo corazón, cesta regalo...';
+  } else {
+    document.getElementById('seccion-producto').style.display = 'none';
+  }
+}
+
+
+let pagoMetodo = 'tpv';
+
+function setCodigoPais(codigo) {
+  const tel = document.getElementById('input-tel');
+  if (!tel) return;
+  let actual = tel.value.trim();
+  // Quitar cualquier código de país existente (todo lo que empiece con + hasta el primer espacio, o todo si no hay espacio)
+  if (actual.startsWith('+')) {
+    const spaceIdx = actual.indexOf(' ');
+    actual = spaceIdx !== -1 ? actual.slice(spaceIdx + 1) : '';
+  }
+  if (codigo === '+') {
+    tel.value = '+';
+  } else {
+    tel.value = actual ? codigo + ' ' + actual : codigo + ' ';
+  }
+  tel.focus();
+}
+
+function norm(s) {
+  return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function setPago(metodo) {
+  pagoMetodo = metodo;
+  actualizarDiferencia();
+  const tpvBtn = document.getElementById('pago-tpv');
+  const efBtn = document.getElementById('pago-efectivo');
+  const base = 'flex:1;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:DM Sans,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px';
+  if (metodo === 'tpv') {
+    tpvBtn.innerHTML = '<span style="font-size:28px;line-height:1">💳</span> TPV';
+    tpvBtn.style.cssText = base + ';border:2px solid #00bcd4;background:#0a2a2e;color:#e0f7fa';
+    efBtn.innerHTML = '<span style="font-size:28px;line-height:1">💰</span> Cash';
+    efBtn.style.cssText = base + ';border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0';
+  } else {
+    efBtn.innerHTML = '<span style="font-size:28px;line-height:1">💰</span> Cash';
+    efBtn.style.cssText = base + ';border:2px solid #00bcd4;background:#0a2a2e;color:#e0f7fa';
+    tpvBtn.innerHTML = '<span style="font-size:28px;line-height:1">💳</span> TPV';
+    tpvBtn.style.cssText = base + ';border:1px solid #2a3545;background:#1e2d38;color:#8a9bb0';
+  }
+}
+
+// ---------- GIFT CARDS ----------
+const GIFT_URL = new URLSearchParams(location.search).get('gc');
+let giftUrlAbierta = false;
+let giftCanje = null;
+const ICONO_GIFT = '<img src="data:image/png;base64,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" alt="" style="height:18px;width:auto;vertical-align:middle;border-radius:3px">';
+document.querySelectorAll('[data-gift-ic]').forEach(el => el.innerHTML = ICONO_GIFT);
+
+function mostrarGift(html) {
+  const body = document.getElementById('gift-body');
+  body.innerHTML = html;
+  document.getElementById('modal-gift').classList.add('show');
+  // Foco automático: el campo de código, o el único botón principal (nunca si hay que elegir entre dos, como TPV y Cash)
+  const input = body.querySelector('input');
+  const primarios = body.querySelectorAll('.btn-primary');
+  const destino = input || (primarios.length === 1 ? primarios[0] : null);
+  if (destino) setTimeout(() => destino.focus(), 30);
+}
+// ---------- PANTALLA DE TARJETAS (solo dueñas) ----------
+const URL_TARJETAS = location.origin + location.pathname;
+function qrSvg(texto) {
+  const q = qrcode(0, 'M'); q.addData(texto); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 0 });
+}
+async function cargarTarjetas() {
+  const grid = document.getElementById('tarjetas-grid');
+  const resumen = document.getElementById('tarjetas-resumen');
+  const { data, error } = await sb.from('gift_cards').select('codigo,importe,estado').neq('codigo', 'DEMO').order('importe').order('codigo');
+  if (error) { resumen.textContent = 'No se pudieron cargar: ' + error.message; return; }
+  const cuenta = e => data.filter(t => t.estado === e).length;
+  resumen.textContent = `Sin vender: ${cuenta('sin_vender')} · Activas: ${cuenta('activa')} · Canjeadas: ${cuenta('canjeada')}`;
+  const nombre = { sin_vender: 'Sin vender', activa: 'Activa', canjeada: 'Canjeada' };
+  tarjetasCache = data;
+  grid.innerHTML = data.map(tarjetaHTML).join('');
+}
+let tarjetasCache = [];
+const NOMBRE_ESTADO = { sin_vender: 'Sin vender', activa: 'Activa', canjeada: 'Canjeada' };
+function tarjetaHTML(t) {
+  return `<div class="tarjeta ${t.estado}">
+    <div class="qr">${qrSvg(URL_TARJETAS + '?gc=' + t.codigo)}</div>
+    <div class="cod">${t.codigo}</div>
+    <div class="imp">${t.importe} €</div>
+    <span class="est est-${t.estado}">${NOMBRE_ESTADO[t.estado]}</span>
+  </div>`;
+}
+function buscarTarjeta(val) {
+  const box = document.getElementById('tarjetas-encontrada');
+  const c = (val || '').trim().toUpperCase();
+  if (!c) { box.innerHTML = ''; return; }
+  const t = tarjetasCache.find(x => x.codigo === c);
+  if (t) box.innerHTML = `<div style="max-width:200px;margin:0 auto">${tarjetaHTML(t)}</div>`;
+  else box.innerHTML = c.length >= 6 ? '<p style="text-align:center;color:var(--text-muted)">No hay ninguna tarjeta con ese código.</p>' : '';
+}
+// Genera el PDF para la imprenta: una página por tarjeta sin vender (reverso con QR, código e importe)
+function generarReversos(lista) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: [90, 53], orientation: 'landscape' });
+  lista.forEach((t, i) => {
+    if (i > 0) doc.addPage([90, 53], 'landscape');
+    doc.setFillColor(247, 243, 234); doc.rect(0, 0, 90, 53, 'F');
+    doc.setTextColor(30, 30, 30);
+    doc.setFont('times', 'italic'); doc.setFontSize(15);
+    doc.text('Tú regalas,', 6, 11); doc.text('ellos eligen.', 6, 18);
+    doc.setFont('times', 'normal'); doc.setFontSize(9);
+    doc.text('Para: ______________________', 6, 26);
+    doc.text('De: ________________________', 6, 33);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+    doc.text('Válida para ramos, box, plantas y regalería. Se usa en una sola compra, por el total. No se devuelve el cambio.', 6, 40, { maxWidth: 50 });
+    doc.text('Canjeable en Entreflores · Maestro José Garberí Serrano 14, local 14 (PAU 5), Alicante', 6, 48, { maxWidth: 50 });
+    const q = qrcode(0, 'M'); q.addData(URL_TARJETAS + '?gc=' + t.codigo); q.make();
+    const n = q.getModuleCount(); const size = 22; const m = size / n; const x0 = 62, y0 = 8;
+    doc.setFillColor(255, 255, 255); doc.rect(x0 - 1, y0 - 1, size + 2, size + 2, 'F');
+    doc.setFillColor(0, 0, 0);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) doc.rect(x0 + c * m, y0 + r * m, m, m, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.text(t.codigo, x0 + size / 2, y0 + size + 4, { align: 'center' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text('Vale por ' + t.importe + ' €', x0 + size / 2, y0 + size + 8, { align: 'center' });
+  });
+  return doc;
+}
+async function descargarParaImprenta() {
+  const { data, error } = await sb.from('gift_cards').select('codigo,importe,estado').eq('estado', 'sin_vender').neq('codigo', 'DEMO').order('importe').order('codigo');
+  if (error) { showToast('No se pudo preparar el archivo: ' + error.message); return; }
+  if (!data || !data.length) { showToast('No hay tarjetas sin vender'); return; }
+  generarReversos(data).save('Gift Cards - reversos para imprenta.pdf');
+  showToast('✓ Archivo descargado: ' + data.length + ' tarjetas');
+}
+function imprimirTarjetas() {
+  // Al imprimir, el CSS oculta las activas y canjeadas: solo salen las que quedan sin vender
+  window.print();
+}
+
+function cerrarGift() { document.getElementById('modal-gift').classList.remove('show'); }
+document.addEventListener('keydown', e => {
+  const m = document.getElementById('modal-gift');
+  if (!m || !m.classList.contains('show')) return;
+  if (e.key === 'Escape') { cerrarGift(); limpiarGiftURL(); return; }
+  // Enter dentro del campo de código = Buscar
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+    const b = m.querySelector('.btn-primary');
+    if (b) { e.preventDefault(); b.click(); }
+  }
+});
+document.getElementById('modal-gift').addEventListener('click', e => { if (e.target.id === 'modal-gift') cerrarGift(); });
+function limpiarGiftURL() { if (location.search) history.replaceState(null, '', location.pathname); }
+function fechaCorta(ts) { return ts ? new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+
+function abrirGiftManual() {
+  mostrarGift(`<div class="modal-title">${ICONO_GIFT} Gift Card</div>
+    <div class="field-full"><label class="field-label">Código de la tarjeta</label><input type="text" id="gift-codigo" placeholder="Ej: EF30-ABC123" autocomplete="off" style="text-transform:uppercase"></div>
+    <div class="modal-btns"><button class="btn-cancel" onclick="cerrarGift()">Cancelar</button><button class="btn-primary" style="margin-top:0" onclick="consultarGift(document.getElementById('gift-codigo').value)">Buscar</button></div>`);
+  setTimeout(() => document.getElementById('gift-codigo')?.focus(), 50);
+}
+
+function giftAviso(titulo, texto, extra = '') {
+  mostrarGift(`<div class="modal-title">${titulo}</div><p style="margin-bottom:16px;line-height:1.5">${texto}</p>${extra}<button class="btn-cancel" style="width:100%;margin-top:8px" onclick="cerrarGift();limpiarGiftURL()">Cerrar</button>`);
+}
+
+async function consultarGift(codigo) {
+  codigo = (codigo || '').trim().toUpperCase();
+  if (!codigo) return;
+  mostrarGift('<div class="modal-title">' + ICONO_GIFT + ' Gift Card</div><p style="color:var(--text-muted)">Buscando…</p>');
+  const { data, error } = await sb.rpc('gift_consultar', { p_codigo: codigo });
+  if (error) return giftAviso('⚠️ No se pudo consultar', error.message);
+  const g = data && data[0];
+  if (!g) return giftAviso('❌ Tarjeta no válida', 'Este código no existe. Puede ser una copia: no la aceptes.');
+  const titulo = `${ICONO_GIFT} Gift Card ${g.importe} €`;
+  const cod = `<div style="font-size:12px;color:var(--text-muted);margin:-10px 0 14px">Código ${g.codigo}</div>`;
+  if (g.estado === 'sin_vender') {
+    mostrarGift(`<div class="modal-title">${titulo}</div>${cod}
+      <p style="margin-bottom:14px;line-height:1.5"><b>Sin vender.</b> Cobrá ${g.importe} € y tocá cómo pagó:</p>
+      <div class="modal-btns"><button class="btn-primary" style="margin-top:0" onclick="activarGift('${g.codigo}','tpv')">💳 TPV</button><button class="btn-primary" style="margin-top:0" onclick="activarGift('${g.codigo}','efectivo')">💰 Cash</button></div>
+      <button class="btn-cancel" style="width:100%;margin-top:8px" onclick="cerrarGift();limpiarGiftURL()">Cancelar</button>`);
+  } else if (g.estado === 'activa') {
+    mostrarGift(`<div class="modal-title">${titulo}</div>${cod}
+      <p style="margin-bottom:14px;line-height:1.5"><b>Activa</b> desde el ${fechaCorta(g.activada_at)}. Se usa una sola vez, por el total. No se devuelve el cambio.</p>
+      <button class="btn-primary" style="width:100%;margin-top:0" onclick="empezarCanje('${g.codigo}',${g.importe})">Canjear</button>
+      <button class="btn-cancel" style="width:100%;margin-top:8px" onclick="cerrarGift();limpiarGiftURL()">Cancelar</button>`);
+  } else {
+    const extra = (g.codigo === 'DEMO' && currentRol === 'duena') ? `<button class="btn-primary" style="width:100%;margin-top:0" onclick="reiniciarDemo()">↺ Reiniciar demo</button>` : '';
+    giftAviso(`⛔ ${titulo} ya usada`, `Se canjeó el ${fechaCorta(g.canjeada_at)}. No se puede volver a usar.`, extra);
+  }
+}
+
+async function activarGift(codigo, pago) {
+  const { error } = await sb.rpc('gift_activar', { p_codigo: codigo, p_pago: pago });
+  if (error) return giftAviso('⚠️ No se activó', error.message);
+  giftAviso('✓ Gift Card activada', 'Ya se puede regalar. El cliente completa a mano «Para» y «De».');
+  showToast('✓ Gift Card activada');
+  if (currentRol === 'duena') cargarGiftResumen();
+}
+
+function empezarCanje(codigo, importe) {
+  giftCanje = { codigo, importe };
+  cerrarGift();
+  const btn = document.querySelector(".nav button[onclick*=\"'nueva'\"]");
+  if (btn) showTab('nueva', btn);
+  document.getElementById('input-precio').value = importe;
+  document.getElementById('gift-banner-titulo').innerHTML = `${ICONO_GIFT} Canje de Gift Card ${importe} € · ${codigo}`;
+  document.getElementById('gift-banner').style.display = 'block';
+  document.getElementById('pago-label').textContent = 'Si gasta más: la diferencia se paga con';
+  actualizarDiferencia();
+  showToast('Cargá la venta y tocá Guardar venta');
+}
+
+function cancelarCanje() {
+  giftCanje = null;
+  document.getElementById('gift-banner').style.display = 'none';
+  document.getElementById('pago-label').textContent = 'Método de pago';
+}
+
+function actualizarDiferencia() {
+  if (!giftCanje) return;
+  const precio = parseFloat(document.getElementById('input-precio').value) || 0;
+  const dif = precio - giftCanje.importe;
+  document.getElementById('gift-banner-dif').innerHTML = dif > 0
+    ? `Diferencia a cobrar: <b style="color:var(--text)">${dif} € por ${pagoMetodo === 'tpv' ? 'TPV' : 'Cash'}</b>`
+    : (dif < 0 ? `Gasta menos que la tarjeta: no se devuelve el cambio.` : 'Cubre justo el importe de la tarjeta.');
+}
+
+async function cargarPresetsPrecio() {
+  const { data, error } = await sb.from('productos').select('precio').eq('disponible', true);
+  if (error || !data) return;
+  const precios = [...new Set([20, ...data.map(p => Number(p.precio)), 100].filter(n => n > 0))].sort((a, b) => a - b);
+  document.getElementById('precio-presets').innerHTML = precios.map(p =>
+    `<button type="button" onclick="setPrecio(${p})" style="padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">${p} €</button>`
+  ).join('');
+}
+
+function setPrecio(p) {
+  document.getElementById('input-precio').value = p;
+  actualizarDiferencia();
+}
+
+async function reiniciarDemo() {
+  const { error } = await sb.rpc('gift_demo_reiniciar');
+  if (error) return giftAviso('⚠️ No se pudo reiniciar', error.message);
+  showToast('↺ Demo reiniciada');
+  await cargarVentas();
+  cargarGiftResumen();
+  consultarGift('DEMO');
+}
+
+async function cargarGiftResumen() {
+  const el = document.getElementById('gift-resumen');
+  if (!el) return;
+  const { data, error } = await sb.from('gift_cards').select('estado,importe').neq('codigo', 'DEMO');
+  if (error) { el.innerHTML = ICONO_GIFT + ' Gift Cards: no se pudo cargar'; return; }
+  const n = e => data.filter(g => g.estado === e);
+  const pendiente = n('activa').reduce((s, g) => s + g.importe, 0);
+  el.innerHTML = `${ICONO_GIFT} <b>Gift Cards</b> · Sin vender: ${n('sin_vender').length} · Activas: ${n('activa').length} <span style="color:var(--text-muted)">(${pendiente} € por canjear)</span> · Canjeadas: ${n('canjeada').length}`;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+sb.auth.onAuthStateChange((event,session)=>{
+  if(session){currentUser=session.user;loadUserRole().then(showApp);}
+});
+</script>
+</body>
+</html>

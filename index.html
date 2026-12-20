@@ -840,16 +840,16 @@ function elegirCliente(nombre) {
 
 function buscarBarrio(val) {
   const box = document.getElementById('barrio-box');
-  if (!val || val.length < 2) { box.style.display = 'none'; return; }
-  const quitarAcentos = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (!val || !val.trim()) { box.style.display = 'none'; return; }
+  const quitarAcentos = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').toLowerCase();
   const q = quitarAcentos(val.trim());
   const matches = BARRIOS.filter(b => {
     const t = quitarAcentos(b);
     const pueblo = t.includes(' - ') ? t.split(' - ')[1] : '';
     return t.startsWith(q) || pueblo.startsWith(q) || pueblo.split(' ').some(w => w.startsWith(q));
-  }).slice(0,6);
+  });
   if (!matches.length) { box.style.display = 'none'; return; }
-  box.innerHTML = matches.map(b => `<div class="suggest-item" onclick="elegirBarrio('${b}')">${b}</div>`).join('');
+  box.innerHTML = matches.map(b => `<div class="suggest-item" onclick="elegirBarrio(this.textContent)">${b}</div>`).join('');
   box.style.display = 'block';
 }
 

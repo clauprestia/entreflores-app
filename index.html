@@ -846,7 +846,8 @@ function buscarBarrio(val) {
   const matches = BARRIOS.filter(b => {
     const t = quitarAcentos(b);
     const pueblo = t.includes(' - ') ? t.split(' - ')[1] : '';
-    return t.startsWith(q) || pueblo.startsWith(q) || pueblo.split(' ').some(w => w.startsWith(q));
+    const partesApostrofe = b.split(/['’]/).map(quitarAcentos);
+    return t.startsWith(q) || partesApostrofe.some(p => p.startsWith(q)) || pueblo.startsWith(q) || pueblo.split(' ').some(w => w.startsWith(q));
   });
   if (!matches.length) { box.style.display = 'none'; return; }
   box.innerHTML = matches.map(b => `<div class="suggest-item" onclick="elegirBarrio(this.textContent)">${b}</div>`).join('');

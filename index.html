@@ -256,6 +256,14 @@ tr:hover td { background: rgba(255,255,255,0.08); }
         </div>
       </div>
       <div class="field-full"><label class="field-label" style="color:#ffffff;font-weight:600;font-size:16px">Precio venta (€)</label><input type="number" id="input-precio" placeholder="0" min="0" oninput="actualizarDiferencia()"><div id="precio-presets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>
+      <div class="field-full">
+        <label class="field-label" style="color:#ffffff;font-weight:600">¿Cómo nos conoció?</label>
+        <select id="input-canal">
+          <option value="">— no preguntado —</option>
+          <option>Instagram</option><option>Google</option><option>Pasó por la puerta</option>
+          <option>Recomendación</option><option>WhatsApp o Telegram</option><option>Otro</option>
+        </select>
+      </div>
       <button type="button" id="detalles-toggle" class="ramo-toggle" onclick="toggleDetalles()"><span>➕ Más info <span style="font-size:12px;color:var(--text-muted)">(ramo, barrio, cumpleaños, ocasión, notas…)</span></span><span class="chev">▾</span></button>
       <div id="detalles-panel" style="display:none">
       <div id="seccion-ramo" class="field-full">
@@ -301,14 +309,6 @@ tr:hover td { background: rgba(255,255,255,0.08); }
           </select>
         </div>
         <div><label class="field-label">Fecha</label><input type="date" id="input-fecha"></div>
-      </div>
-      <div class="field-full">
-        <label class="field-label">¿Cómo nos conoció?</label>
-        <select id="input-canal">
-          <option value="">— no preguntado —</option>
-          <option>Instagram</option><option>Google</option><option>Pasó por la puerta</option>
-          <option>Recomendación</option><option>WhatsApp o Telegram</option><option>Otro</option>
-        </select>
       </div>
       <div class="field-full">
         <label class="field-label">Notas</label>

@@ -1586,7 +1586,14 @@ function actualizarTotalHint(){
   h.dataset.on = (c>1 && p) ? '1' : '';
   h.style.visibility = (c>1 && p) ? 'visible' : 'hidden';
 }
-document.addEventListener('input', function(e){ if(e.target && (e.target.id==='input-precio'||e.target.id==='input-cantidad')) actualizarTotalHint(); });
+document.addEventListener('input', function(e){
+  if(!e.target) return;
+  if(e.target.id==='input-precio' && window.matchMedia('(min-width: 501px)').matches){
+    const p=parseFloat(e.target.value)||0;
+    if(p<=0) document.getElementById('input-cantidad').value='1';
+  }
+  if(e.target.id==='input-precio'||e.target.id==='input-cantidad') actualizarTotalHint();
+});
 document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('button')) setTimeout(actualizarTotalHint,0); });
 </script>
 </body>

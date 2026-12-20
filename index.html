@@ -841,13 +841,18 @@ function elegirCliente(nombre) {
 function buscarBarrio(val) {
   const box = document.getElementById('barrio-box');
   if (!val || !val.trim()) { box.style.display = 'none'; return; }
-  const quitarAcentos = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').toLowerCase();
-  const q = quitarAcentos(val.trim());
+  // Clave fonética: compara cómo suena el nombre, no cómo se escribe
+  const fon = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/^(l'|l’|el |la |los |las )/, '')
+    .replace(/['’\- ]/g, '')
+    .replace(/qu/g, 'k').replace(/h/g, '').replace(/w/g, 'u').replace(/v/g, 'b').replace(/z/g, 's')
+    .replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/ll/g, 'y').replace(/y/g, 'i');
+  const q = fon(val.trim());
   const matches = BARRIOS.filter(b => {
-    const t = quitarAcentos(b);
-    const pueblo = t.includes(' - ') ? t.split(' - ')[1] : '';
-    const partesApostrofe = b.split(/['’]/).map(quitarAcentos);
-    return t.startsWith(q) || partesApostrofe.some(p => p.startsWith(q)) || pueblo.startsWith(q) || pueblo.split(' ').some(w => w.startsWith(q));
+    const t = fon(b);
+    const pueblo = b.includes(' - ') ? b.split(' - ')[1] : '';
+    const palabrasPueblo = pueblo ? pueblo.split(' ').map(fon) : [];
+    return t.startsWith(q) || fon(pueblo).startsWith(q) || palabrasPueblo.some(w => w.startsWith(q));
   });
   if (!matches.length) { box.style.display = 'none'; return; }
   box.innerHTML = matches.map(b => `<div class="suggest-item" onclick="elegirBarrio(this.textContent)">${b}</div>`).join('');

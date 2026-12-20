@@ -164,13 +164,17 @@ tr:hover td { background: rgba(255,255,255,0.08); }
 }
 
 @media (max-width: 500px) {
-  .header { padding: 8px 12px; height: auto; min-height: 72px; }
-  .nav button { padding: 8px 10px; }
-  .nav .ico { font-size: 30px; }
-  .nav .ico-plus { font-size: 36px; }
-  .header-right .btn-sm { padding: 8px 12px; font-size: 17px; }
-  .header-right .btn-sm .ico-key { font-size: 26px; }
-  .user-badge { font-size: 15px; }
+  .header { padding: 6px 10px; height: auto; min-height: 0; gap: 4px; }
+  .header > img { height: 40px !important; }
+  .header-right { gap: 4px; }
+  .header-right .btn-sm { padding: 6px 10px; font-size: 14px; }
+  .header-right .btn-sm .ico-key { font-size: 20px; }
+  .user-badge { font-size: 12px; }
+  .nav { order: 3; width: 100%; flex: none; flex-wrap: nowrap; justify-content: space-between; gap: 2px; padding-top: 4px; }
+  .nav button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 6px 2px; font-size: 14px; gap: 0; }
+  .nav .ico { font-size: 24px; }
+  .nav .ico-plus { font-size: 28px; }
+  .nav button img { height: 20px !important; }
   .tipos-row { grid-template-columns: repeat(3, 1fr); }
   .tipo-btn { font-size: 15px; padding: 10px 4px; }
   .tipo-btn .emoji { font-size: 24px; }
